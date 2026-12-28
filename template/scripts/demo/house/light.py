@@ -20,7 +20,10 @@ ON = {"living_room_lamp", "kitchen_ceiling", "bedside_lamp"}
 
 class DemoLight(DemoToggle, LightEntity):
     _attr_color_mode = ColorMode.ONOFF
-    _attr_supported_color_modes = {ColorMode.ONOFF}
+
+    def __init__(self, key: str, on: bool) -> None:
+        super().__init__(key, on)
+        self._attr_supported_color_modes = {ColorMode.ONOFF}
 
 
 async def async_setup_entry(

@@ -90,15 +90,14 @@ async def _confirm_http(demo: Demo) -> None:
         await demo.ws("http/config/promote")
     except DemoError as error:
         # Already confirmed, or a version without this safeguard
-        if not any(
-            text in str(error) for text in ("No pending", "unknown_command")
-        ):
+        if not any(text in str(error) for text in ("No pending", "unknown_command")):
             raise
 
 
 async def _render(demo: Demo, file: str) -> None:
     await demo.sign_in()
-    text = sys.stdin.read() if file == "-" else Path(file).read_text()
+    read = sys.stdin.read if file == "-" else Path(file).read_text
+    text = await asyncio.to_thread(read)
     for template in text.split("\n---\n"):
         print(">>>", template.strip())
         print(await demo.request("POST", "/api/template", {"template": template}))
@@ -128,9 +127,7 @@ async def _shots(demo: Demo, names: list[str], apply: bool) -> None:
     if apply:
         for shot in sorted(instance.SHOTS.glob("*/*.png")):
             language = shot.parent.name
-            if language not in scenario.LANGUAGES or (
-                names and shot.stem not in names
-            ):
+            if language not in scenario.LANGUAGES or (names and shot.stem not in names):
                 continue
             docs = instance.ROOT / "docs"
             if (docs / language).is_dir():
