@@ -16,6 +16,9 @@ uv run python -m scripts.demo shots --apply    # also copy them into docs/
 uv run python -m scripts.demo stop
 ```
 
+Take them on the Home Assistant of `uv.lock`, the default: the scenario may not
+fit the interface of another version.
+
 It uses the installed Google Chrome, else the Chromium of Playwright
 (`.demo/venv/bin/playwright install chromium`).
 

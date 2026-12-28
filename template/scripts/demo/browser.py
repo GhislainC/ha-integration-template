@@ -1,12 +1,12 @@
 """Screenshots of the demo, signed in, with the installed Chrome or Chromium."""
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 import contextlib
 import json
 import time
 
-from playwright.async_api import async_playwright  # ty: ignore[unresolved-import]
+from playwright.async_api import async_playwright  # ty: ignore[import-not-found]
 
 from . import instance
 from .client import Demo
@@ -21,6 +21,8 @@ class Page:
 
     def __init__(self, page, demo: Demo) -> None:
         self.page = page
+        # The first load of a new instance is slow
+        page.set_default_timeout(60_000)
         self.demo = demo
 
     async def go(self, path: str, text: str | None = None) -> None:
@@ -62,18 +64,22 @@ async def browse(
     width: int,
     height: int,
     scheme: str = "light",
-    storage: dict[str, object] | None = None,
-) -> AsyncIterator[Page]:
-    """Open a signed-in browser. `storage` presets values of localStorage."""
+    storage: dict[str, str] | None = None,
+) -> AsyncGenerator[Page]:
+    """Open a signed-in browser. `storage` presets strings of localStorage."""
     tokens = {
         **demo.tokens,
         "hassUrl": demo.url,
         "clientId": f"{demo.url}/",
         "expires": int(time.time() * 1000) + 1_700_000,
     }
-    values = {"hassTokens": tokens, "selectedLanguage": demo.lang, **(storage or {})}
+    values = {
+        "hassTokens": json.dumps(tokens),
+        "selectedLanguage": json.dumps(demo.lang),
+        **(storage or {}),
+    }
     script = "".join(
-        f"localStorage.setItem({json.dumps(key)}, {json.dumps(json.dumps(value))});"
+        f"localStorage.setItem({json.dumps(key)}, {json.dumps(value)});"
         for key, value in values.items()
     )
     async with async_playwright() as playwright:

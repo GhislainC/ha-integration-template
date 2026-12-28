@@ -2,9 +2,11 @@
 
 import asyncio
 import json
+import re
 from typing import Any
 
 import aiohttp
+import yaml
 
 from . import instance
 
@@ -14,6 +16,19 @@ PASSWORD = "demo-password"
 
 class DemoError(Exception):
     """The demo instance refused a request."""
+
+
+def yaml_blocks(page: str) -> list[Any]:
+    """Return the YAML examples of a page of the documentation, such as
+    `en/dashboards.md`, to set up what a screenshot shows."""
+    text = (instance.ROOT / "docs" / page).read_text(encoding="utf-8")
+    blocks = []
+    for indent, block in re.findall(r"^( *)```yaml\n(.*?)^\1```", text, re.M | re.S):
+        source = "\n".join(line.removeprefix(indent) for line in block.splitlines())
+        # Examples with tags, such as !include, are not data
+        if "!" not in source.split("\n")[0]:
+            blocks.append(yaml.safe_load(source))
+    return blocks
 
 
 class Demo:
@@ -137,6 +152,8 @@ class Demo:
                 url_path=path,
                 title=title,
                 mode="storage",
+                # It would show in every other screenshot
+                show_in_sidebar=False,
             )
         await self.ws(
             "lovelace/config/save",

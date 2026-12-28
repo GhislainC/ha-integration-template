@@ -45,6 +45,9 @@ async def _start(demo: Demo) -> None:
         await _wait(demo, pid)
         await demo.sign_in()
         await _confirm_http(demo)
+        await _ignore_artefacts(demo)
+        # The last thing of the house: the integration may need it
+        await demo.wait_for("light.bathroom_mirror")
         await scenario.setup(demo)
         _check_exposure(pid)
     except BaseException:
@@ -94,10 +97,25 @@ async def _confirm_http(demo: Demo) -> None:
             raise
 
 
+async def _ignore_artefacts(demo: Demo) -> None:
+    """Hide the repairs which only come from the way the demo runs."""
+    artefacts = {("http", "deprecated_yaml"), ("homeassistant", "deprecated_method")}
+    for issue in (await demo.ws("repairs/list_issues"))["issues"]:
+        if (issue["domain"], issue["issue_id"]) in artefacts:
+            await demo.ws(
+                "repairs/ignore_issue",
+                domain=issue["domain"],
+                issue_id=issue["issue_id"],
+                ignore=True,
+            )
+
+
 async def _render(demo: Demo, file: str) -> None:
     await demo.sign_in()
-    read = sys.stdin.read if file == "-" else Path(file).read_text
-    text = await asyncio.to_thread(read)
+    if file == "-":
+        text = await asyncio.to_thread(sys.stdin.read)
+    else:
+        text = await asyncio.to_thread(Path(file).read_text, encoding="utf-8")
     for template in text.split("\n---\n"):
         print(">>>", template.strip())
         print(await demo.request("POST", "/api/template", {"template": template}))

@@ -42,8 +42,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             name, level=level
         )
         for room in rooms:
-            if not areas.async_get_area_by_name(room):
-                areas.async_create(room, floor_id=floor.floor_id)
+            # Onboarding creates some of these rooms too, without a floor
+            area = areas.async_get_area_by_name(room) or areas.async_create(room)
+            areas.async_update(area.id, name=room, floor_id=floor.floor_id)
     labels = lr.async_get(hass)
     if not labels.async_get_label_by_name("Night"):
         labels.async_create("Night", icon="mdi:weather-night", color="indigo")
