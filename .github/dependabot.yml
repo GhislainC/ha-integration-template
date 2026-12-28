@@ -1,0 +1,11 @@
+version: 2
+
+# The workflows of template/ are not scanned: their SHAs come from the
+# integrations (see their update-from-template guide).
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci

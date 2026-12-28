@@ -1,0 +1,69 @@
+name: Test
+
+# Generates an integration from the template, and checks it as its own CI would.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  # hassfest and Home Assistant change without notice
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        french_docs: [false, true]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - name: Generate
+        env:
+          FRENCH: ${{ matrix.french_docs }}
+        run: |
+          set -euo pipefail
+          uvx copier copy --defaults --vcs-ref HEAD \
+            -d project_name="Sample thing" -d github_owner=example \
+            -d author=Example -d description="A sample integration." \
+            -d french_docs="$FRENCH" . sample
+          git -C sample init -q
+          git -C sample add -A
+      - name: Test
+        working-directory: sample
+        run: |
+          set -euo pipefail
+          uv lock
+          git add uv.lock
+          uv run pytest
+          uv run prek run --all-files --show-diff-on-failure
+      - name: Documentation
+        working-directory: sample
+        run: |
+          set -euo pipefail
+          for config in zensical.toml zensical.*.toml; do
+            [[ -e $config ]] || continue
+            uv run --group docs zensical build --clean --strict -f "$config"
+          done
+      - name: Demo instance
+        working-directory: sample
+        run: |
+          set -euo pipefail
+          trap 'uv run python -m scripts.demo stop' EXIT
+          uv run python -m scripts.demo start || {
+            uv run python -m scripts.demo logs
+            exit 1
+          }
+          echo '{{ states | count }}' | uv run python -m scripts.demo render -
+          uv run python -m scripts.demo shots
+      - uses: home-assistant/actions/hassfest@07f46fd2e19967768b5fd3000f91f857452b767c  # 2026.11.0

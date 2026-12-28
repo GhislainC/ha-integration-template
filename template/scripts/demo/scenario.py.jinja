@@ -1,0 +1,27 @@
+"""What the demo sets up, and the screenshots of the documentation."""
+
+from .browser import browse
+from .client import Demo
+
+PORT = {{ demo_port }}
+# The first one is the language of the demo between screenshots
+LANGUAGES = ["en"{% if french_docs %}, "fr"{% endif %}]
+
+
+async def setup(demo: Demo) -> None:
+    """Add the integration. Run at each start, so it must be repeatable."""
+    await demo.add_integration("{{ domain }}")
+
+
+async def set_language(demo: Demo) -> None:
+    """Prepare the instance for the screenshots of a language."""
+
+
+async def integration(demo: Demo) -> None:
+    async with browse(demo, 1200, 700) as page:
+        await page.go("/config/integrations/integration/{{ domain }}")
+        await page.save("integration")
+
+
+# name of the image -> how to take it
+SHOTS = {"integration": integration}

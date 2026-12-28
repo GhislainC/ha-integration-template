@@ -1,0 +1,68 @@
+# Home Assistant integration template
+
+A [Copier](https://copier.readthedocs.io) template for custom integrations of
+Home Assistant: a new one starts with its checks, releases, documentation site
+and demo instance, and the existing ones stay in step.
+
+You get:
+
+- an integration with a config flow, its texts and a passing test;
+- `uv`, `ruff`, `ty` and `prek`;
+- GitHub workflows: checks (tests on the oldest supported Home Assistant, hassfest,
+  HACS), tests on each new Home Assistant, release zip for HACS, release notes,
+  pull request labels, documentation on GitHub Pages;
+- a documentation site with [Zensical](https://zensical.org), in English and
+  optionally French;
+- `scripts/demo`: a throwaway Home Assistant with a fictional house, and
+  screenshots of it;
+- guides for people and coding agents (agent skills in `.claude/skills/`).
+
+Used by [Target Utils](https://github.com/GhislainC/ha-target-utils) and
+[Open DPE](https://github.com/GhislainC/ha-open-dpe).
+
+## Create an integration
+
+```shell
+uvx copier copy gh:GhislainC/ha-integration-template ha-my-thing
+cd ha-my-thing
+git init -b main
+uv lock
+git add -A
+uv run pytest && uv run prek run --all-files
+uv run python -m scripts.demo start
+```
+
+Then add the brand icons in `custom_components/<domain>/brand/`, publish the
+repository and follow [SETUP.md](SETUP.md).
+
+## Adopt it in an existing integration
+
+From a branch with nothing uncommitted:
+
+```shell
+uvx copier copy --overwrite gh:GhislainC/ha-integration-template .
+git diff
+```
+
+Copier overwrites the shared files. Put your own parts back before committing:
+updates keep them afterwards. The files which are the integration itself (code,
+tests, documentation, `pyproject.toml`, README) are only created when missing:
+delete the samples which you do not want.
+
+## Update an integration
+
+```shell
+uvx copier update --defaults
+```
+
+See the `update-from-template` guide in the integration.
+
+## Change the template
+
+Edit under `template/`, open a pull request, and tag the merge (`vX.Y.Z`):
+updates follow the tags. The CI generates an integration in one and in two
+languages, and checks both.
+
+## Licence
+
+[MIT](LICENSE).
