@@ -66,4 +66,6 @@ jobs:
           }
           echo '{{ states | count }}' | uv run python -m scripts.demo render -
           uv run python -m scripts.demo shots
+      # hassfest only looks at the root of the repository
+      - run: cp -r sample/custom_components .
       - uses: home-assistant/actions/hassfest@07f46fd2e19967768b5fd3000f91f857452b767c  # 2026.11.0
