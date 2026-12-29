@@ -82,3 +82,37 @@ jobs:
             exit 1
           fi
           echo "Label: $result"
+
+  # CodeRabbit only reviews a pull request with this label: one which changes
+  # something else than Markdown and images. A job of its own, so that a missing
+  # box does not prevent the review.
+  agentic-review:
+    if: >-
+      contains(fromJSON('["opened", "synchronize", "reopened"]'), github.event.action)
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: agentic-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          label=agentic-review
+
+          # The former name too: code renamed to Markdown is still a code change
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)')
+          if grep -qvE '\.(md|png|gif|jpe?g|svg|webp)$' <<< "$files"; then
+            gh api --silent -X POST "repos/$REPO/issues/$PR/labels" -f "labels[]=$label"
+          else
+            current=$(gh api "repos/$REPO/issues/$PR/labels" --jq '.[].name')
+            if grep -qx "$label" <<< "$current"; then
+              gh api --silent -X DELETE "repos/$REPO/issues/$PR/labels/$label"
+            fi
+          fi

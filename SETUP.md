@@ -27,6 +27,7 @@ done <<'LABELS'
 breaking-change|b60205|Needs action from users
 dependencies|0366d6|Dependency updates
 maintenance|c5def5|CI, tooling and refactoring
+agentic-review|5319e7|Changes more than Markdown: CodeRabbit reviews it
 skip-changelog|ededed|Left out of the release notes
 LABELS
 ```
@@ -109,4 +110,5 @@ Set the repository's website to the site.
 - Add a description and topics (`home-assistant`, `hacs`, `custom-component`):
   HACS checks them.
 - Enable the repository in [Codecov](https://codecov.io) and
-  [CodeRabbit](https://coderabbit.ai) if you use them.
+  [CodeRabbit](https://coderabbit.ai) if you use them. CodeRabbit only reviews
+  pull requests with the `agentic-review` label: create it (see *Labels*).
