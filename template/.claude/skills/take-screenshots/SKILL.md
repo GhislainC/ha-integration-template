@@ -43,6 +43,9 @@ async def dashboard(demo: Demo) -> None:
 - Choose the smallest window which shows the subject, so that the text stays
   readable in the documentation.
 - Give one function per image, and set up in it what it shows.
+- For an automation which only one image needs, use
+  `async with demo.automation("name", config):`, which deletes it even when the
+  screenshot fails.
 
 ## In the documentation
 
