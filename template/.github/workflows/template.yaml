@@ -46,7 +46,7 @@ jobs:
           fi
           template=${BASH_REMATCH[3]}
           # A version tag, or a commit after one as `git describe` names it
-          if [[ ! $current =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+          if [[ ! $current =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+-g[0-9a-f]+)?$ ]]; then
             echo "::notice::Not made from a version of the template: '$current'"
             exit 0
           fi
@@ -63,22 +63,20 @@ jobs:
             --author "app/github-actions" --limit 1000 --json number,state,title \
             --jq '.[] | select(.title | test("^Update the template to v[0-9.]+$"))
                   | [.number, .state, .title] | @tsv')
-          open=$(awk -F '\t' '$2 == "OPEN" { print $1; exit }' <<< "$issues")
+          mapfile -t open < <(awk -F '\t' '$2 == "OPEN" { print $1 }' <<< "$issues")
 
           if [[ $(printf '%s\n' "$latest" "$current" | sort -V | tail -n 1) == "$current" ]]; then
             echo "Up to date: $current"
-            if [[ -n $open ]]; then
-              gh issue close "$open" --repo "$GITHUB_REPOSITORY" \
+            for number in "${open[@]}"; do
+              gh issue close "$number" --repo "$GITHUB_REPOSITORY" \
                 --comment "This repository now follows $current."
-            fi
+            done
             exit 0
           fi
 
           title="Update the template to $latest"
-          if awk -F '\t' -v title="$title" '$3 == title { found = 1 } END { exit !found }' <<< "$issues"; then
-            echo "Already reported: $latest"
-            exit 0
-          fi
+          # The issue about this version, open or closed
+          keep=$(awk -F '\t' -v title="$title" '$3 == title { print $1; exit }' <<< "$issues")
 
           # A link, not the release notes: their mentions would notify people,
           # and their numbers would point to this repository
@@ -96,12 +94,22 @@ jobs:
 
           Close this issue to skip $latest."
 
-          if [[ -n $open ]]; then
-            gh issue edit "$open" --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
-            # An edit notifies nobody
-            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" \
+          if [[ -n $keep ]]; then
+            echo "Already reported: $latest"
+          elif ((${#open[@]})); then
+            keep=${open[0]}
+            # An edit notifies nobody, so comment. Before the edit: once the
+            # title is new, a failed comment would not be tried again.
+            gh issue comment "$keep" --repo "$GITHUB_REPOSITORY" \
               --body "The template is now at [$latest]($url/releases/tag/$latest)."
+            gh issue edit "$keep" --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
           else
             gh issue create --repo "$GITHUB_REPOSITORY" --label maintenance \
               --title "$title" --body "$body"
           fi
+
+          # One open issue at most
+          for number in "${open[@]}"; do
+            [[ $number == "$keep" ]] ||
+              gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Replaced by #$keep."
+          done
