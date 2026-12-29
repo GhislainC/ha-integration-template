@@ -1,12 +1,15 @@
 """Talk to the demo instance, as its demo account."""
 
 import asyncio
+from collections.abc import AsyncGenerator
+import contextlib
 import json
 import re
 from typing import Any
 
 import aiohttp
 import yaml
+from yaml.constructor import ConstructorError
 
 from . import instance
 
@@ -25,8 +28,8 @@ def yaml_blocks(page: str) -> list[Any]:
     blocks = []
     for indent, block in re.findall(r"^( *)```yaml\n(.*?)^\1```", text, re.M | re.S):
         source = "\n".join(line.removeprefix(indent) for line in block.splitlines())
-        # Examples with tags, such as !include, are not data
-        if "!" not in source.split("\n")[0]:
+        # Examples with tags, such as !include or !input, are not data
+        with contextlib.suppress(ConstructorError):
             blocks.append(yaml.safe_load(source))
     return blocks
 
@@ -161,3 +164,15 @@ class Demo:
             url_path=path,
             config={"views": [{"title": title, "cards": cards}]},
         )
+
+    @contextlib.asynccontextmanager
+    async def automation(
+        self, automation_id: str, config: dict[str, Any]
+    ) -> AsyncGenerator[None]:
+        """Keep an automation for the time of the block, even if it fails."""
+        path = f"/api/config/automation/config/{automation_id}"
+        await self.api("POST", path, config)
+        try:
+            yield
+        finally:
+            await self.api("DELETE", path)
