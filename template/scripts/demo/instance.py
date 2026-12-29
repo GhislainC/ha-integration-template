@@ -61,7 +61,8 @@ def ensure_venv(version: str) -> None:
     shutil.rmtree(VENV, ignore_errors=True)
     subprocess.run(["uv", "venv", "-q", "-p", "3.14", str(VENV)], check=True)
     install = ["uv", "pip", "install", "-q", "--python", str(PYTHON)]
-    subprocess.run([*install, f"homeassistant=={version}", "playwright"], check=True)
+    packages = [f"homeassistant=={version}", "playwright>=1.66"]
+    subprocess.run([*install, *packages], check=True)
     _STAMP.write_text(version)
 
 

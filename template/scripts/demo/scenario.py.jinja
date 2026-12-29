@@ -1,4 +1,5 @@
-"""What the demo sets up, and the screenshots of the documentation."""
+"""What the demo sets up, and the screenshots and recordings of the
+documentation."""
 
 from .browser import browse
 from .client import Demo
@@ -23,5 +24,17 @@ async def integration(demo: Demo) -> None:
         await page.save("integration")
 
 
-# name of the image -> how to take it
-SHOTS = {"integration": integration}
+async def toggle(demo: Demo) -> None:
+    """A recording: a light turned on from a dashboard."""
+    light = "light.kitchen_ceiling"
+    await demo.api("POST", "/api/services/light/turn_off", {"entity_id": light})
+    await demo.dashboard("demo-toggle", "Demo", [{"type": "tile", "entity": light}])
+    async with browse(demo, 500, 200) as page:
+        await page.go("/demo-toggle/0", "Kitchen ceiling")
+        async with page.record("toggle"):
+            await page.page.locator("ha-tile-icon").click()
+            await page.settle(1)
+
+
+# name of the image or of the recording -> how to make it
+SHOTS = {"integration": integration, "toggle": toggle}

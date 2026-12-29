@@ -1,9 +1,11 @@
-"""Screenshots of the demo, signed in, with the installed Chrome or Chromium."""
+"""Screenshots and recordings of the demo, with the installed Chrome or Chromium."""
 
 import asyncio
 from collections.abc import AsyncGenerator
 import contextlib
+import io
 import json
+from pathlib import Path
 import time
 
 from playwright.async_api import async_playwright  # ty: ignore[import-not-found]
@@ -37,12 +39,76 @@ class Page:
         await asyncio.sleep(seconds)
 
     async def save(self, name: str) -> None:
-        path = instance.SHOTS / self.demo.lang / f"{name}.png"
-        path.parent.mkdir(parents=True, exist_ok=True)
+        path = self._path(f"{name}.png")
         await self.page.screenshot(path=path, animations="disabled")
-        size = path.stat().st_size
-        warning = "  <- over 500 kB" if size > 500_000 else ""
-        print(f"{path.relative_to(instance.ROOT)} ({size // 1000} kB){warning}")
+        _report(path)
+
+    @contextlib.asynccontextmanager
+    async def record(self, name: str) -> AsyncGenerator[None]:
+        """Save what happens in the block as an animated GIF, with a pointer on
+        what is clicked. Nothing is saved if the block fails."""
+        frames: list[tuple[float, bytes]] = []
+
+        def keep(frame) -> None:
+            frames.append((time.monotonic(), frame["data"]))
+
+        screencast = self.page.screencast
+        await screencast.start(on_frame=keep, size=self.page.viewport_size, quality=90)
+        try:
+            # No title of the action: it is in English whatever the language
+            hidden = {"title": "display: none"}
+            await screencast.show_actions(cursor="pointer", style=hidden)
+            # Show the starting point before anything moves
+            await asyncio.sleep(1)
+            yield
+            await asyncio.sleep(2)
+            end = time.monotonic()
+        finally:
+            await screencast.hide_actions()
+            await screencast.stop()
+        path = self._path(f"{name}.gif")
+        await asyncio.to_thread(_write_gif, path, frames, end)
+        _report(path)
+
+    def _path(self, file: str) -> Path:
+        path = instance.SHOTS / self.demo.lang / file
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return path
+
+
+def _report(path: Path) -> None:
+    size = path.stat().st_size
+    warning = "  <- over 500 kB" if size > 500_000 else ""
+    print(f"{path.relative_to(instance.ROOT)} ({size // 1000} kB){warning}")
+
+
+def _write_gif(path: Path, frames: list[tuple[float, bytes]], end: float) -> None:
+    """Write timed JPEG frames as a looping GIF, of at most 10 images a second."""
+    # Home Assistant requires it: it is in the demo's environment
+    from PIL import Image
+
+    if not frames:
+        raise SystemExit(f"{path.name}: the browser sent no image")
+    # The last image of each tenth of a second
+    start = frames[0][0]
+    kept = list({int((at - start) * 10): (at, data) for at, data in frames}.values())
+    times = [at for at, _ in kept[1:]] + [end]
+    durations = [
+        max(100, round((after - at) * 1000))
+        for (at, _), after in zip(kept, times, strict=True)
+    ]
+    images = [Image.open(io.BytesIO(data)).convert("RGB") for _, data in kept]
+    # One palette for all, so that colours do not flicker: from a few images
+    sample = images[:: max(1, len(images) // 8)] + images[-1:]
+    width, height = images[0].size
+    sheet = Image.new("RGB", (width, height * len(sample)))
+    for index, image in enumerate(sample):
+        sheet.paste(image, (0, height * index))
+    palette = sheet.quantize(255)
+    first, *others = [
+        image.quantize(palette=palette, dither=Image.Dither.NONE) for image in images
+    ]
+    first.save(path, save_all=True, append_images=others, duration=durations, loop=0)
 
 
 async def _launch(playwright):

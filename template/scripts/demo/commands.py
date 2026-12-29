@@ -13,6 +13,9 @@ import aiohttp
 from . import instance, scenario
 from .client import Demo, DemoError
 
+# What a shot saves: a screenshot or a recording
+_SUFFIXES = (".png", ".gif")
+
 
 async def run(args: argparse.Namespace) -> None:
     async with aiohttp.ClientSession() as session:
@@ -58,6 +61,7 @@ async def _start(demo: Demo, debug: bool) -> None:
     try:
         await _wait(demo, pid)
         await demo.sign_in()
+        await _wait_running(demo)
         await _confirm_http(demo)
         await _ignore_artefacts(demo)
         # The last thing of the house: the integration may need it
@@ -97,6 +101,16 @@ async def _wait(demo: Demo, pid: int) -> None:
         await asyncio.sleep(2)
     instance.stop()
     sys.exit("Home Assistant did not answer: see the log, or try `reset`")
+
+
+async def _wait_running(demo: Demo) -> None:
+    """Wait for the end of the start, during which pages may stay on "Loading":
+    a first one installs packages."""
+    deadline = time.monotonic() + 900
+    while (await demo.api("GET", "/api/config"))["state"] != "RUNNING":
+        if time.monotonic() > deadline:
+            raise DemoError("Home Assistant did not finish starting: see the log")
+        await asyncio.sleep(2)
 
 
 async def _confirm_http(demo: Demo) -> None:
@@ -149,6 +163,11 @@ async def _shots(demo: Demo, names: list[str], apply: bool) -> None:
         sys.exit(f"Unknown: {unknown}. Known: {', '.join(scenario.SHOTS)}")
     await demo.sign_in()
     names = names or list(scenario.SHOTS)
+    # So that `apply` copies only what this run made
+    for language in scenario.LANGUAGES:
+        for name in names:
+            for suffix in _SUFFIXES:
+                (instance.SHOTS / language / f"{name}{suffix}").unlink(missing_ok=True)
     try:
         for language in scenario.LANGUAGES:
             demo.lang = language
@@ -166,7 +185,17 @@ async def _shots(demo: Demo, names: list[str], apply: bool) -> None:
             docs = instance.ROOT / "docs"
             if (docs / language).is_dir():
                 docs /= language
+            images = docs / "images"
+            images.mkdir(parents=True, exist_ok=True)
             for name in names:
-                image = docs / "images" / f"{name}.png"
-                shutil.copy(instance.SHOTS / language / image.name, image)
-                print(f"-> {image.relative_to(instance.ROOT)}")
+                made = [
+                    path
+                    for suffix in _SUFFIXES
+                    if (path := instance.SHOTS / language / f"{name}{suffix}").exists()
+                ]
+                if not made:
+                    sys.exit(f"{name} saved no image of that name")
+                for source in made:
+                    target = images / source.name
+                    shutil.copy(source, target)
+                    print(f"-> {target.relative_to(instance.ROOT)}")
