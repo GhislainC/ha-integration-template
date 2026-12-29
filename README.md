@@ -49,7 +49,8 @@ git diff
 Copier overwrites the shared files. Put your own parts back before committing:
 updates keep them afterwards. The files which are the integration itself (code,
 tests, documentation, `pyproject.toml`, README) are only created when missing:
-delete the samples which you do not want.
+delete the samples which you do not want. Updates do not bring back deleted code
+and tests, but they create missing documentation pages again.
 
 ## Update an integration
 

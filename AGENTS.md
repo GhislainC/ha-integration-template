@@ -30,3 +30,5 @@ A change must update an existing integration cleanly: try `copier update` there.
 - Keep actions pinned to commit SHAs.
 - `.coderabbit.yaml`, `.github/release-drafter.yml` and the `pr-labels` and
   `release-drafter` workflows are copies of those in `template/`: change both.
+  One difference: a breaking change is a major version here, past 1.0, and a
+  minor one in the template, as an integration starts at 0.x.

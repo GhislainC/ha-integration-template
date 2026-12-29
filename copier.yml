@@ -1,7 +1,12 @@
 # Copier template: https://copier.readthedocs.io
-_min_copier_version: "9.4.0"
+_min_copier_version: "9.6.0"
 _subdirectory: template
 _preserve_symlinks: true
+# Code and tests are samples: an update leaves them alone, so that a deleted one
+# does not come back. Not the documentation: turning French on creates its pages.
+_exclude:
+  - "{% if _copier_operation == 'update' %}custom_components/**{% endif %}"
+  - "{% if _copier_operation == 'update' %}tests/**{% endif %}"
 # Created with the project, then never changed by an update: they are the
 # integration itself.
 _skip_if_exists:
@@ -20,6 +25,11 @@ project_name:
   type: str
   help: Name shown in Home Assistant
   default: My Integration
+  # Written as it is in JSON and TOML files
+  validator: >-
+    {% if '"' in project_name or '\\' in project_name %}
+    Do not use double quotes or backslashes.
+    {% endif %}
 domain:
   type: str
   help: Domain, the folder under custom_components
@@ -41,6 +51,10 @@ author:
 description:
   type: str
   help: One sentence saying what the integration does
+  validator: >-
+    {% if '"' in description or '\\' in description %}
+    Do not use double quotes or backslashes.
+    {% endif %}
 french_docs:
   type: bool
   help: Publish the documentation in French too
@@ -61,4 +75,4 @@ demo_port:
     {% if demo_port == 8123 %}8123 is for your own Home Assistant.{% endif %}
 copyright_year:
   type: str
-  default: "2026"
+  default: "{{ '%Y' | strftime }}"

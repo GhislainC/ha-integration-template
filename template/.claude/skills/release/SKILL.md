@@ -17,8 +17,11 @@ gh release view vX.Y.Z          # the draft: version and notes
 ```
 
 - `main` is green, and the draft's notes are about what `main` contains.
-- The version follows the labels: a breaking change or a feature is a minor
-  version, the rest a patch. Fix a wrong label, not the notes.
+- The version follows the labels: a feature is a minor version, a breaking change
+  a minor one before 1.0 and a major one after, the rest a patch. Fix a wrong
+  label, not the notes.
+- When releasing 1.0.0, set `semver-increment: major` for breaking changes in
+  `.github/release-drafter.yml`.
 - The tag is `vX.Y.Z` (a pre-release such as `v1.0.0-beta.1` publishes no
   documentation).
 
