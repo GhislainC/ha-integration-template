@@ -10,6 +10,13 @@ The title becomes a line of the release notes: say what changes for users.
 
 <!-- Commands run, and what was not tested. -->
 
+## Release notes
+
+<!--
+Optional: what users must know or do when they update. It is copied under this
+change in the release notes. Otherwise remove this section.
+-->
+
 ## Type of change
 
 <!-- Tick one: it sets the label of the pull request. -->

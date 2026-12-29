@@ -1,7 +1,27 @@
 name-template: "v$RESOLVED_VERSION"
 tag-template: "v$RESOLVED_VERSION"
-change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS"
+change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS$CHANGE_BODY"
 change-title-escapes: '\<*_&'
+# No mention from a note
+change-body-escapes: '@'
+# A change is followed by the "Release notes" section of its pull request, if it
+# has one, without its comments and indented under its line
+replacers:
+  - target: change-body
+    section: "## Release notes"
+    not-found: empty
+  - target: change-body
+    search: '/<!--[\s\S]*?-->/g'
+    replace: ""
+  - target: change-body
+    search: '/^\s+|\s+$/g'
+    replace: ""
+  - target: change-body
+    search: '/^(?=.)/gm'
+    replace: "  "
+  - target: change-body
+    search: '/^(?=  )/'
+    replace: "\n\n"
 
 categories:
   - type: pre-exclude
