@@ -25,6 +25,10 @@ here.
 
 ## Bring the template's changes here
 
+The *Template update* workflow opens an issue when the template has a new
+release, and closes it once the update is merged. Closing it yourself skips that
+version.
+
 From a branch, with nothing uncommitted:
 
 ```shell
@@ -45,6 +49,7 @@ Updates follow the tags of the template, not its `main`.
 1. Clone it, and edit under `template/`. A file ending in `.jinja` is rendered,
    any other is copied as it is (workflows are).
 2. Its CI generates sample integrations and checks them.
-3. Once merged, tag it (`vX.Y.Z`), then update each integration.
+3. Once merged, publish the draft release, which creates the tag (`vX.Y.Z`): a
+   tag alone is not noticed. Then update each integration.
 
 When Dependabot raises an Action here, carry the SHA to the template.
