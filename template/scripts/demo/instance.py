@@ -1,5 +1,6 @@
 """The demo's environment and process. Only the standard library here."""
 
+from importlib import metadata
 import ipaddress
 import json
 import os
@@ -114,10 +115,13 @@ def debugging() -> bool:
 
 
 def _reads_http_from_yaml() -> bool:
-    """Say whether the demo's Home Assistant is older than 2026.8, which takes
-    its server from YAML, and neither puts it on trial nor deprecates it."""
-    year, month = _STAMP.read_text().split(".")[:2]
-    return (int(year), int(month)) < (2026, 8)
+    """Say whether the demo's Home Assistant needs its server in YAML: before
+    2026.8, it takes it from there, and 2026.8.0b0 replaces a missing `http:`
+    with its default. Neither puts the YAML setting on trial here."""
+    # Installed, not asked for: --ha-version also takes v2026.7.0 or 2026.8b0
+    version = metadata.version("homeassistant")
+    year, month = version.split(".")[:2]
+    return (int(year), int(month)) < (2026, 8) or version == "2026.8.0b0"
 
 
 def _write_http_store(port: int) -> None:
