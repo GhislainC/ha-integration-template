@@ -73,6 +73,8 @@ def write_config(port: int, debug: bool = False) -> None:
     yaml = (_SOURCES / "configuration.yaml").read_text()
     if any(line.startswith("http:") for line in yaml.splitlines()):
         sys.exit("Remove `http:` from configuration.yaml: the demo writes its own")
+    if _reads_http_from_yaml():
+        yaml += f"\nhttp:\n  server_host: 127.0.0.1\n  server_port: {port}\n"
     if debug:
         # Its default host is the whole network
         yaml += f"\ndebugpy:\n  host: 127.0.0.1\n  port: {DEBUG_PORT}\n"
@@ -109,6 +111,13 @@ def debugging() -> bool:
     """Say whether the last start let a debugger attach."""
     yaml = CONFIG / "configuration.yaml"
     return yaml.exists() and "\ndebugpy:\n" in yaml.read_text()
+
+
+def _reads_http_from_yaml() -> bool:
+    """Say whether the demo's Home Assistant is older than 2026.8, which takes
+    its server from YAML, and neither puts it on trial nor deprecates it."""
+    year, month = _STAMP.read_text().split(".")[:2]
+    return (int(year), int(month)) < (2026, 8)
 
 
 def _write_http_store(port: int) -> None:
