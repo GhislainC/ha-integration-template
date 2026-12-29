@@ -25,7 +25,8 @@ async def integration(demo: Demo) -> None:
 
 
 async def toggle(demo: Demo) -> None:
-    """A recording: a light turned on from a dashboard."""
+    """A recording: a light turned on from a dashboard. An example: replace it
+    with one which shows the integration."""
     light = "light.kitchen_ceiling"
     await demo.api("POST", "/api/services/light/turn_off", {"entity_id": light})
     await demo.dashboard("demo-toggle", "Demo", [{"type": "tile", "entity": light}])

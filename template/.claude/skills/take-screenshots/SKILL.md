@@ -58,6 +58,9 @@ A recording is made like an image, and added to `SHOTS` the same way. Give
 
 ```python
 async def toggle(demo: Demo) -> None:
+    light = "light.kitchen_ceiling"
+    await demo.api("POST", "/api/services/light/turn_off", {"entity_id": light})
+    await demo.dashboard("demo-toggle", "Demo", [{"type": "tile", "entity": light}])
     async with browse(demo, 500, 200) as page:
         await page.go("/demo-toggle/0", "Kitchen ceiling")
         async with page.record("toggle"):
@@ -68,7 +71,8 @@ async def toggle(demo: Demo) -> None:
 - Set up the starting state in the function, before `record`, so that each run
   records the same thing.
 - Open the page before `record`: loading is not part of the demo.
-- One action and its effect, in 5 to 10 seconds, in a small window.
+- One action and its effect, in 5 to 10 seconds, in a small window, of even
+  width and height.
 - `page.settle()` between two steps, so that the reader can follow. Type with
   `press_sequentially(text, delay=100)`, as `fill` shows the text at once.
 - Watch the whole recording before using it.

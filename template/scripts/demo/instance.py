@@ -52,18 +52,20 @@ def ensure_venv(version: str) -> None:
 
     Not in .venv: Home Assistant installs the packages it needs while it runs.
     """
-    if _STAMP.exists() and _STAMP.read_text() == version:
+    packages = [f"homeassistant=={version}", "playwright>=1.66"]
+    # All of them, so that a new requirement reinstalls an older environment
+    stamp = " ".join(packages)
+    if _STAMP.exists() and _STAMP.read_text() == stamp:
         return
     if running_pid():
-        sys.exit("Stop the demo before changing its Home Assistant version")
+        sys.exit("Stop the demo before reinstalling its environment")
     print(f"Installing Home Assistant {version} in {VENV}", flush=True)
     DEMO.mkdir(exist_ok=True)
     shutil.rmtree(VENV, ignore_errors=True)
     subprocess.run(["uv", "venv", "-q", "-p", "3.14", str(VENV)], check=True)
     install = ["uv", "pip", "install", "-q", "--python", str(PYTHON)]
-    packages = [f"homeassistant=={version}", "playwright>=1.66"]
     subprocess.run([*install, *packages], check=True)
-    _STAMP.write_text(version)
+    _STAMP.write_text(stamp)
 
 
 def write_config(port: int, debug: bool = False) -> None:

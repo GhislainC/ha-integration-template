@@ -4,11 +4,16 @@ import asyncio
 from collections.abc import AsyncGenerator
 import contextlib
 import io
+import itertools
 import json
 from pathlib import Path
 import time
 
-from playwright.async_api import async_playwright  # ty: ignore[import-not-found]
+from PIL import Image
+from playwright.async_api import (  # ty: ignore[import-not-found]
+    Error,
+    async_playwright,
+)
 
 from . import instance
 from .client import Demo
@@ -64,8 +69,10 @@ class Page:
             await asyncio.sleep(2)
             end = time.monotonic()
         finally:
-            await screencast.hide_actions()
-            await screencast.stop()
+            # A closed page must not hide why the block failed
+            with contextlib.suppress(Error):
+                await screencast.hide_actions()
+                await screencast.stop()
         path = self._path(f"{name}.gif")
         await asyncio.to_thread(_write_gif, path, frames, end)
         _report(path)
@@ -84,26 +91,22 @@ def _report(path: Path) -> None:
 
 def _write_gif(path: Path, frames: list[tuple[float, bytes]], end: float) -> None:
     """Write timed JPEG frames as a looping GIF, of at most 10 images a second."""
-    # Home Assistant requires it: it is in the demo's environment
-    from PIL import Image
-
     if not frames:
         raise SystemExit(f"{path.name}: the browser sent no image")
-    # The last image of each tenth of a second
+    # The last image of each tenth of a second, on a fixed grid: the GIF lasts
+    # as long as the recording
     start = frames[0][0]
-    kept = list({int((at - start) * 10): (at, data) for at, data in frames}.values())
-    times = [at for at, _ in kept[1:]] + [end]
-    durations = [
-        max(100, round((after - at) * 1000))
-        for (at, _), after in zip(kept, times, strict=True)
-    ]
-    images = [Image.open(io.BytesIO(data)).convert("RGB") for _, data in kept]
-    # One palette for all, so that colours do not flicker: from a few images
-    sample = images[:: max(1, len(images) // 8)] + images[-1:]
-    width, height = images[0].size
-    sheet = Image.new("RGB", (width, height * len(sample)))
-    for index, image in enumerate(sample):
-        sheet.paste(image, (0, height * index))
+    kept = {int((at - start) * 10): data for at, data in frames}
+    ticks = [*kept, max(int((end - start) * 10), max(kept) + 1)]
+    durations = [(after - tick) * 100 for tick, after in itertools.pairwise(ticks)]
+    images = [Image.open(io.BytesIO(data)).convert("RGB") for data in kept.values()]
+    # One palette for all, so that colours do not flicker. From every image, as
+    # any may be the only one to show a colour; halved, to keep them in memory
+    width, height = images[0].width // 2, images[0].height // 2
+    sheet = Image.new("RGB", (width, height * len(images)))
+    for index, image in enumerate(images):
+        half = image.resize((width, height), Image.Resampling.NEAREST)
+        sheet.paste(half, (0, height * index))
     palette = sheet.quantize(255)
     first, *others = [
         image.quantize(palette=palette, dither=Image.Dither.NONE) for image in images
