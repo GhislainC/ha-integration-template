@@ -1,5 +1,5 @@
 # Copier template: https://copier.readthedocs.io
-_min_copier_version: "9.6.0"
+_min_copier_version: "9.10.3"
 _subdirectory: template
 _preserve_symlinks: true
 # Code and tests are samples: an update leaves them alone, so that a deleted one
