@@ -22,6 +22,9 @@ gh release view vX.Y.Z          # the draft: version and notes
   label, not the notes.
 - When releasing 1.0.0, set `semver-increment: major` for breaking changes in
   `.github/release-drafter.yml`.
+- To add a note, write it under `## Release notes` in the description of the
+  merged pull request, then run `gh workflow run release-drafter.yaml`. A note
+  typed in the draft is lost when the draft is next rebuilt.
 - The tag is `vX.Y.Z` (a pre-release such as `v1.0.0-beta.1` publishes no
   documentation).
 
