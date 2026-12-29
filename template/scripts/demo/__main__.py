@@ -30,7 +30,7 @@ def _parser() -> argparse.ArgumentParser:
     call.add_argument("action", help="for example light.turn_off")
     call.add_argument("data", nargs="?", default="{}", help="JSON")
     call.add_argument("--response", action="store_true", help="print the answer")
-    shots = commands.add_parser("shots", help="take the screenshots")
+    shots = commands.add_parser("shots", help="take the screenshots and recordings")
     shots.add_argument("names", nargs="*", help="all of them by default")
     shots.add_argument("--apply", action="store_true", help="copy them into docs/")
     return parser

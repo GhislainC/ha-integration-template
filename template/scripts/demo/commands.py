@@ -13,6 +13,9 @@ import aiohttp
 from . import instance, scenario
 from .client import Demo, DemoError
 
+# What a shot saves: a screenshot or a recording
+_SUFFIXES = (".png", ".gif")
+
 
 async def run(args: argparse.Namespace) -> None:
     async with aiohttp.ClientSession() as session:
@@ -58,7 +61,9 @@ async def _start(demo: Demo, debug: bool) -> None:
     try:
         await _wait(demo, pid)
         await demo.sign_in()
+        # At once: an `http:` on trial is dropped after 5 minutes
         await _confirm_http(demo)
+        await _wait_running(demo, pid)
         await _ignore_artefacts(demo)
         # The last thing of the house: the integration may need it
         await demo.wait_for("light.bathroom_mirror")
@@ -97,6 +102,22 @@ async def _wait(demo: Demo, pid: int) -> None:
         await asyncio.sleep(2)
     instance.stop()
     sys.exit("Home Assistant did not answer: see the log, or try `reset`")
+
+
+async def _wait_running(demo: Demo, pid: int) -> None:
+    """Wait for the end of the start, during which pages may stay on "Loading":
+    a first one installs packages."""
+    try:
+        async with asyncio.timeout(900):
+            while True:
+                if not instance.alive(pid):
+                    raise DemoError("Home Assistant stopped: see the log")
+                _check_exposure(pid)
+                if (await demo.api("GET", "/api/config"))["state"] == "RUNNING":
+                    return
+                await asyncio.sleep(2)
+    except TimeoutError:
+        raise DemoError("Home Assistant did not finish starting: see the log") from None
 
 
 async def _confirm_http(demo: Demo) -> None:
@@ -147,13 +168,20 @@ async def _call(demo: Demo, action: str, data: str, response: bool) -> None:
 async def _shots(demo: Demo, names: list[str], apply: bool) -> None:
     if unknown := set(names) - set(scenario.SHOTS):
         sys.exit(f"Unknown: {unknown}. Known: {', '.join(scenario.SHOTS)}")
-    await demo.sign_in()
     names = names or list(scenario.SHOTS)
+    # docs/images/ is flat: two names would end in the same file
+    if nested := [name for name in names if "/" in name]:
+        sys.exit(f"No `/` in the name of a shot: {', '.join(nested)}")
+    await demo.sign_in()
     try:
         for language in scenario.LANGUAGES:
             demo.lang = language
             await scenario.set_language(demo)
             for name in names:
+                # So that `apply` copies only what this run made
+                for suffix in _SUFFIXES:
+                    old = instance.SHOTS / language / f"{name}{suffix}"
+                    old.unlink(missing_ok=True)
                 await scenario.SHOTS[name](demo)
     finally:
         # Leave the demo as it was, even after a failure
@@ -166,7 +194,17 @@ async def _shots(demo: Demo, names: list[str], apply: bool) -> None:
             docs = instance.ROOT / "docs"
             if (docs / language).is_dir():
                 docs /= language
+            images = docs / "images"
+            images.mkdir(parents=True, exist_ok=True)
             for name in names:
-                image = docs / "images" / f"{name}.png"
-                shutil.copy(instance.SHOTS / language / image.name, image)
-                print(f"-> {image.relative_to(instance.ROOT)}")
+                made = [
+                    path
+                    for suffix in _SUFFIXES
+                    if (path := instance.SHOTS / language / f"{name}{suffix}").exists()
+                ]
+                if not made:
+                    sys.exit(f"{name} saved no image of that name")
+                for source in made:
+                    target = images / source.name
+                    shutil.copy(source, target)
+                    print(f"-> {target.relative_to(instance.ROOT)}")

@@ -16,7 +16,7 @@ You get:
 - a documentation site with [Zensical](https://zensical.org), in English and
   optionally French;
 - `scripts/demo`: a throwaway Home Assistant with a fictional house, and
-  screenshots of it;
+  screenshots and GIF recordings of it;
 - guides for people and coding agents (agent skills in `.claude/skills/`).
 
 Used by [Target Utils](https://github.com/GhislainC/ha-target-utils) and
