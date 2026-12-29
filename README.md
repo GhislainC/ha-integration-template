@@ -11,7 +11,8 @@ You get:
 - VS Code settings, tasks, recommended extensions and debugging;
 - GitHub workflows: checks (tests on the oldest supported Home Assistant, hassfest,
   HACS), tests on each new Home Assistant, release zip for HACS, release notes,
-  pull request labels, documentation on GitHub Pages;
+  pull request labels, documentation on GitHub Pages, an issue when this template
+  has a new release;
 - a documentation site with [Zensical](https://zensical.org), in English and
   optionally French;
 - `scripts/demo`: a throwaway Home Assistant with a fictional house, and
@@ -56,7 +57,8 @@ delete the samples which you do not want.
 uvx copier update --defaults
 ```
 
-See the `update-from-template` guide in the integration.
+The integration opens an issue when there is a new release. See its
+`update-from-template` guide.
 
 ## Change the template
 
