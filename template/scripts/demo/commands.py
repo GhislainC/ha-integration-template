@@ -22,7 +22,7 @@ async def run(args: argparse.Namespace) -> None:
         try:
             match args.command:
                 case "start":
-                    await _start(demo)
+                    await _start(demo, args.debug)
                 case "render":
                     await _render(demo, args.file)
                 case "call":
@@ -41,16 +41,20 @@ def _check_listener(port: int) -> None:
         sys.exit(f"The demo does not listen on port {port}: `stop`, then `start`")
 
 
-async def _start(demo: Demo) -> None:
+async def _start(demo: Demo, debug: bool) -> None:
     started = False
     if (pid := instance.running_pid()) is None:
         if demo.port == 8123:
             sys.exit("8123 is for your own Home Assistant: change PORT in scenario.py")
         if instance.port_in_use(demo.port):
             sys.exit(f"Port {demo.port} is taken: change PORT in scenario.py")
-        instance.write_config(demo.port)
+        if debug and instance.port_in_use(instance.DEBUG_PORT):
+            sys.exit(f"Port {instance.DEBUG_PORT} is taken: is another demo debugged?")
+        instance.write_config(demo.port, debug)
         pid = instance.launch()
         started = True
+    elif debug and not instance.debugging():
+        sys.exit("The demo runs without debugger: `stop`, then `start --debug`")
     try:
         await _wait(demo, pid)
         await demo.sign_in()
@@ -66,6 +70,8 @@ async def _start(demo: Demo) -> None:
             instance.stop()
         raise
     print(f"Ready: {demo.url} (user demo, password demo-password)")
+    if debug:
+        print(f"A debugger can attach to 127.0.0.1:{instance.DEBUG_PORT}")
 
 
 def _check_exposure(pid: int) -> None:

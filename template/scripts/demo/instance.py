@@ -24,6 +24,8 @@ TOKEN = DEMO / "token.json"
 SHOTS = DEMO / "shots"
 _STAMP = VENV / ".homeassistant-version"
 _SOURCES = Path(__file__).parent
+# The one of .vscode/launch.json
+DEBUG_PORT = 5678
 
 
 def domain() -> str:
@@ -62,7 +64,7 @@ def ensure_venv(version: str) -> None:
     _STAMP.write_text(version)
 
 
-def write_config(port: int) -> None:
+def write_config(port: int, debug: bool = False) -> None:
     """Write the configuration: the repository's, plus a localhost-only server."""
     name = domain()
     components = CONFIG / "custom_components"
@@ -72,6 +74,9 @@ def write_config(port: int) -> None:
     if any(line.startswith("http:") for line in yaml.splitlines()):
         sys.exit("Remove `http:` from configuration.yaml: the demo writes its own")
     yaml += f"\nhttp:\n  server_host: 127.0.0.1\n  server_port: {port}\n"
+    if debug:
+        # Its default host is the whole network
+        yaml += f"\ndebugpy:\n  host: 127.0.0.1\n  port: {DEBUG_PORT}\n"
     (CONFIG / "configuration.yaml").write_text(yaml)
     for file, empty in (("automations.yaml", "[]\n"), ("scripts.yaml", "{}\n")):
         if not (CONFIG / file).exists():
@@ -98,6 +103,12 @@ def write_config(port: int) -> None:
             }
         )
     )
+
+
+def debugging() -> bool:
+    """Say whether the last start let a debugger attach."""
+    yaml = CONFIG / "configuration.yaml"
+    return yaml.exists() and "\ndebugpy:\n" in yaml.read_text()
 
 
 def running_pid() -> int | None:

@@ -1,0 +1,11 @@
+{
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+  "search.exclude": {
+    "sample": true
+  },
+  "files.watcherExclude": {
+    "**/sample/**": true
+  }
+}

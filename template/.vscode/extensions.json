@@ -1,0 +1,15 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.debugpy",
+    "charliermarsh.ruff",
+    "astral-sh.ty",
+    "tamasfe.even-better-toml",
+    "timonwong.shellcheck"
+  ],
+  "unwantedRecommendations": [
+    "ms-python.pylint",
+    "ms-python.isort",
+    "ms-python.black-formatter"
+  ]
+}

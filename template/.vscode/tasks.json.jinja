@@ -1,0 +1,95 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "uv sync",
+      "type": "shell",
+      "command": "uv sync",
+      "problemMatcher": []
+    },
+    {
+      "label": "test",
+      "type": "shell",
+      "command": "uv run pytest",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "test with coverage",
+      "type": "shell",
+      "command": "uv run pytest --cov --cov-report=term-missing",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "lint (prek)",
+      "type": "shell",
+      "command": "uv run prek run --all-files",
+      "problemMatcher": []
+    },
+    {
+      "label": "ty check",
+      "type": "shell",
+      "command": "uv run ty check --output-format concise",
+      "group": "build",
+      "problemMatcher": {
+        "owner": "ty",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.+?):(\\d+):(\\d+): (error|warning)\\[[^\\]]+\\] (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    },
+    {
+      "label": "documentation",
+      "type": "shell",
+      "command": "uv run --group docs zensical serve",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+{%- if french_docs %}
+    {
+      "label": "documentation (French)",
+      "type": "shell",
+      "command": "uv run --group docs zensical serve -f zensical.fr.toml -a localhost:8001",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+{%- endif %}
+    {
+      "label": "demo: start",
+      "type": "shell",
+      "command": "uv run python -m scripts.demo start",
+      "problemMatcher": []
+    },
+    {
+      "label": "demo: start with debugger",
+      "type": "shell",
+      "command": "uv run python -m scripts.demo start --debug",
+      "problemMatcher": []
+    },
+    {
+      "label": "demo: stop",
+      "type": "shell",
+      "command": "uv run python -m scripts.demo stop",
+      "problemMatcher": []
+    },
+    {
+      "label": "demo: reset",
+      "type": "shell",
+      "command": "uv run python -m scripts.demo reset",
+      "problemMatcher": []
+    },
+    {
+      "label": "demo: logs",
+      "type": "shell",
+      "command": "uv run python -m scripts.demo logs -n 100",
+      "problemMatcher": []
+    }
+  ]
+}
