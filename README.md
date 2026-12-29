@@ -8,6 +8,7 @@ You get:
 
 - an integration with a config flow, its texts and a passing test;
 - `uv`, `ruff`, `ty` and `prek`;
+- VS Code settings, tasks, recommended extensions and debugging;
 - GitHub workflows: checks (tests on the oldest supported Home Assistant, hassfest,
   HACS), tests on each new Home Assistant, release zip for HACS, release notes,
   pull request labels, documentation on GitHub Pages;

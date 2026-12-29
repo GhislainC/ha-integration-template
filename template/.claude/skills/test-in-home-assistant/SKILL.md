@@ -54,6 +54,9 @@ uv run python -m scripts.demo start --ha-version VERSION
 ```
 
 - A change to Python code needs `stop` then `start`.
+- For breakpoints, `start --debug` lets a debugger attach to 127.0.0.1:5678. In
+  VS Code, *Demo: debug Home Assistant* starts the demo and attaches. The setup
+  has run by then: reload the integration to stop in it.
 - To add something to the house or to the setup, edit `scripts/demo/scenario.py`
   or `scripts/demo/configuration.yaml`, not the files in `.demo/`.
 - `automations.yaml` to try is `.demo/config/automations.yaml`; reload with

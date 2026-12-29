@@ -16,6 +16,9 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     start = commands.add_parser("start", help="install if needed, start, set up")
     start.add_argument("--ha-version", help="instead of the one of uv.lock")
+    start.add_argument(
+        "--debug", action="store_true", help="let a debugger attach to it"
+    )
     commands.add_parser("stop", help="stop it")
     commands.add_parser("reset", help="stop it and forget its configuration")
     commands.add_parser("status", help="say whether it runs")

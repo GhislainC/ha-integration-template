@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "wholroyd.jinja",
+    "charliermarsh.ruff",
+    "tamasfe.even-better-toml",
+    "ms-python.python"
+  ]
+}

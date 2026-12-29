@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Generate sample",
+      "type": "shell",
+      "command": "rm -rf sample && uvx copier copy --defaults --vcs-ref HEAD -d project_name='Sample thing' -d github_owner=example -d author=Example -d description='A sample integration.' -d french_docs=${input:frenchDocs} . sample && git -C sample init -q && git -C sample add -A",
+      "problemMatcher": []
+    },
+    {
+      "label": "Check sample",
+      "type": "shell",
+      "command": "uv lock && git add uv.lock && uv run pytest && uv run prek run --all-files --show-diff-on-failure",
+      "options": { "cwd": "${workspaceFolder}/sample" },
+      "dependsOn": "Generate sample",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "frenchDocs",
+      "type": "pickString",
+      "description": "Documentation in French too?",
+      "options": ["false", "true"],
+      "default": "false"
+    }
+  ]
+}
