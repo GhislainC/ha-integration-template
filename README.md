@@ -60,9 +60,11 @@ See the `update-from-template` guide in the integration.
 
 ## Change the template
 
-Edit under `template/`, open a pull request, and tag the merge (`vX.Y.Z`):
-updates follow the tags. The CI generates an integration in one and in two
-languages, and checks both.
+Edit under `template/` and open a pull request. The CI generates an integration
+in one and in two languages, and checks both.
+
+Updates follow the version tags. Release Drafter keeps a draft release up to
+date: publishing it creates the tag.
 
 ## Licence
 
