@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-# Reviews are for code: a pull request which only changes the files left out
-# below is not reviewed.
+# Markdown is reviewed along with code. A pull request which only changes
+# Markdown and images is not: the PR labels workflow sets agentic-review on the
+# others, and only those are reviewed.
 reviews:
   # No comment when a review is skipped
   review_status: false
   path_filters:
-    - "!docs/**"
-    - "!**/*.md"
     - "!uv.lock"
   auto_review:
+    labels: ["agentic-review"]
     ignore_usernames:
       - "dependabot[bot]"
