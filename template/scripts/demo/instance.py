@@ -65,7 +65,7 @@ def ensure_venv(version: str) -> None:
 
 
 def write_config(port: int, debug: bool = False) -> None:
-    """Write the configuration: the repository's, plus a localhost-only server."""
+    """Write the configuration: the repository's, and a localhost-only server."""
     name = domain()
     components = CONFIG / "custom_components"
     components.mkdir(parents=True, exist_ok=True)
@@ -73,11 +73,11 @@ def write_config(port: int, debug: bool = False) -> None:
     yaml = (_SOURCES / "configuration.yaml").read_text()
     if any(line.startswith("http:") for line in yaml.splitlines()):
         sys.exit("Remove `http:` from configuration.yaml: the demo writes its own")
-    yaml += f"\nhttp:\n  server_host: 127.0.0.1\n  server_port: {port}\n"
     if debug:
         # Its default host is the whole network
         yaml += f"\ndebugpy:\n  host: 127.0.0.1\n  port: {DEBUG_PORT}\n"
     (CONFIG / "configuration.yaml").write_text(yaml)
+    _write_http_store(port)
     for file, empty in (("automations.yaml", "[]\n"), ("scripts.yaml", "{}\n")):
         if not (CONFIG / file).exists():
             (CONFIG / file).write_text(empty)
@@ -109,6 +109,29 @@ def debugging() -> bool:
     """Say whether the last start let a debugger attach."""
     yaml = CONFIG / "configuration.yaml"
     return yaml.exists() and "\ndebugpy:\n" in yaml.read_text()
+
+
+def _write_http_store(port: int) -> None:
+    """Keep the server on localhost, before Home Assistant runs.
+
+    Not with `http:` in YAML, which is deprecated, and which Home Assistant tries
+    for 5 minutes before going back to its default, listening to the whole
+    network, unless it is confirmed: a slow first start takes longer. What this
+    file holds is not on trial. Version 1 of its format is the oldest, which Home
+    Assistant migrates to its own.
+    """
+    storage = CONFIG / ".storage"
+    storage.mkdir(exist_ok=True)
+    # Replaced at each start: a demo which went back to the default recovers
+    (storage / "http").write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "key": "http",
+                "data": {"server_host": ["127.0.0.1"], "server_port": port},
+            }
+        )
+    )
 
 
 def running_pid() -> int | None:
