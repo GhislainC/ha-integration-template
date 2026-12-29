@@ -8,11 +8,13 @@ R=OWNER/REPOSITORY
 
 ## Merging
 
-Squash only, with the pull request title as the commit title:
+Squash only, with the pull request title as the commit title. No wiki, no
+projects:
 
 ```shell
 gh api -X PATCH "repos/$R" -F allow_squash_merge=true -F allow_merge_commit=false \
-  -F allow_rebase_merge=false -F delete_branch_on_merge=true -F allow_auto_merge=true \
+  -F allow_rebase_merge=false -F delete_branch_on_merge=true -F allow_auto_merge=true -F allow_update_branch=true \
+  -F has_wiki=false -F has_projects=false \
   -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=BLANK
 ```
 
@@ -45,6 +47,17 @@ gh api -X POST "repos/$R/actions/policies" --input - <<'JSON'
  "conditions": {"workflow_path": {"include": [".github/workflows/pr-labels.yaml"], "exclude": []}},
  "rules": [{"type": "restrict_action_events", "parameters": {"allowed_events": ["pull_request_target"]}}]}
 JSON
+```
+
+## Security
+
+Dependabot alerts and fixes, private vulnerability reporting and code scanning:
+
+```shell
+gh api -X PUT "repos/$R/vulnerability-alerts"
+gh api -X PUT "repos/$R/automated-security-fixes"
+gh api -X PUT "repos/$R/private-vulnerability-reporting"
+gh api -X PATCH "repos/$R/code-scanning/default-setup" -f state=configured
 ```
 
 ## Rules
@@ -93,7 +106,6 @@ Set the repository's website to the site.
 
 ## Elsewhere
 
-- *Settings > Security*: enable private vulnerability reporting.
 - Add a description and topics (`home-assistant`, `hacs`, `custom-component`):
   HACS checks them.
 - Enable the repository in [Codecov](https://codecov.io) and

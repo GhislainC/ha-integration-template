@@ -28,3 +28,5 @@ A change must update an existing integration cleanly: try `copier update` there.
 - Never commit to `main`. Commit, push, tag or open pull requests only when
   asked.
 - Keep actions pinned to commit SHAs.
+- `.coderabbit.yaml`, `.github/release-drafter.yml` and the `pr-labels` and
+  `release-drafter` workflows are copies of those in `template/`: change both.
