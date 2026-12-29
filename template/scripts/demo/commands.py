@@ -100,10 +100,9 @@ async def _wait(demo: Demo, pid: int) -> None:
 
 
 async def _confirm_http(demo: Demo) -> None:
-    """Keep the localhost setting.
+    """Confirm the `http:` setting, should Home Assistant still have it on trial.
 
-    Home Assistant tries a new `http:` setting for 5 minutes, then goes back to
-    its default, which listens to the whole network, unless it is confirmed.
+    Normally it does not: see `_write_http_store` in instance.py.
     """
     try:
         await demo.ws("http/config/promote")
@@ -115,7 +114,7 @@ async def _confirm_http(demo: Demo) -> None:
 
 async def _ignore_artefacts(demo: Demo) -> None:
     """Hide the repairs which only come from the way the demo runs."""
-    artefacts = {("http", "deprecated_yaml"), ("homeassistant", "deprecated_method")}
+    artefacts = {("homeassistant", "deprecated_method")}
     for issue in (await demo.ws("repairs/list_issues"))["issues"]:
         if (issue["domain"], issue["issue_id"]) in artefacts:
             await demo.ws(
