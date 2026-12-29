@@ -69,3 +69,17 @@ jobs:
       # hassfest only looks at the root of the repository
       - run: cp -r sample/custom_components .
       - uses: home-assistant/actions/hassfest@07f46fd2e19967768b5fd3000f91f857452b767c  # 2026.11.0
+
+  # The one check which the rules of main require
+  checks:
+    if: always()
+    needs: [sample]
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            test "$result" = success || exit 1
+          done
