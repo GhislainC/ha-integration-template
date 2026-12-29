@@ -70,10 +70,52 @@ jobs:
       - run: cp -r sample/custom_components .
       - uses: home-assistant/actions/hassfest@07f46fd2e19967768b5fd3000f91f857452b767c  # 2026.11.0
 
+  # An integration made from the previous version updates cleanly
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - name: Update from the previous version
+        env:
+          GIT_AUTHOR_NAME: test
+          GIT_AUTHOR_EMAIL: test@example.com
+          GIT_COMMITTER_NAME: test
+          GIT_COMMITTER_EMAIL: test@example.com
+        run: |
+          set -euo pipefail
+          previous=$(git describe --tags --abbrev=0 --match 'v*' HEAD^)
+          sample=$RUNNER_TEMP/sample
+          uvx copier copy --defaults --vcs-ref "$previous" \
+            -d project_name="Sample thing" -d github_owner=example \
+            -d author=Example -d description="A sample integration." \
+            "$GITHUB_WORKSPACE" "$sample"
+          cd "$sample"
+          git init -q
+          rm tests/test_config_flow.py
+          git add -A
+          git commit -qm Generate
+          uvx copier update --defaults --vcs-ref HEAD
+          git status --short
+          if git grep --untracked -nE '^(<<<<<<<|>>>>>>>)'; then
+            echo "::error::The update from $previous has conflicts"
+            exit 1
+          fi
+          if [[ -e tests/test_config_flow.py ]]; then
+            echo "::error::The update brought back a deleted sample"
+            exit 1
+          fi
+
   # The one check which the rules of main require
   checks:
     if: always()
-    needs: [sample]
+    needs: [sample, update]
     runs-on: ubuntu-24.04
     steps:
       - env:

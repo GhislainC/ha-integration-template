@@ -7,9 +7,8 @@ categories:
   - type: pre-exclude
     when:
       label: skip-changelog
-  # A major version from 1.0 on
   - title: "🚨 Breaking changes"
-    semver-increment: minor
+    semver-increment: major
     when:
       label: breaking-change
   - title: "✨ New features"

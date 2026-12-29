@@ -76,7 +76,7 @@ Step by step, for people and for coding agents:
 - One subject per pull request.
 - A feature or a fix which would help every integration (a script, a check, a
   workflow, a guide) goes to the
-  [template](https://github.com/{{ github_owner }}/ha-integration-template), not
+  [template](https://github.com/GhislainC/ha-integration-template), not
   only here.
 - A test for each fix or new feature.
 - The documentation updated when the behaviour changes{% if french_docs %}, in both languages (see
@@ -136,9 +136,9 @@ the release notes, so say what changes for users. The description stays on the
 pull request: fill in the template, with screenshots of a visible change.
 
 Each pull request has one label for its type, which sets its section in the release notes and
-the next version: `breaking-change` or `enhancement` (minor version), `bug`,
-`documentation`, `maintenance` or `dependencies` (patch version), or
-`skip-changelog`. The box ticked under *Type of change* sets it. Only maintainers
+the next version: `breaking-change` (minor version before 1.0, major after),
+`enhancement` (minor version), `bug`, `documentation`, `maintenance` or
+`dependencies` (patch version), or `skip-changelog`. The box ticked under *Type of change* sets it. Only maintainers
 can edit labels, and a label which they set wins over the box.
 
 The `checks` and `labels` checks must pass before merging.
