@@ -21,6 +21,12 @@ You get:
 
 See who uses it in [ADOPTERS.md](ADOPTERS.md), and add your integration.
 
+Happy with it? A line in your README is appreciated:
+
+```markdown
+Made with [ha-integration-template](https://github.com/GhislainC/ha-integration-template).
+```
+
 ## Create an integration
 
 ```shell
@@ -67,6 +73,12 @@ in one and in two languages, and checks both.
 
 Updates follow the version tags. Release Drafter keeps a draft release up to
 date: publishing it creates the tag.
+
+## Disclaimer
+
+This is an independent project. It is not affiliated with, endorsed by or
+supported by Home Assistant, the Open Home Foundation, Nabu Casa or HACS.
+Their names and logos belong to their respective owners.
 
 ## Licence
 

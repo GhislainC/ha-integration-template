@@ -88,3 +88,5 @@ template: |
   $NEW_CONTRIBUTORS
 
   [All changes since $PREVIOUS_TAG](https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_TAG)
+
+  Happy with this template? [A line in your README](https://github.com/GhislainC/ha-integration-template#readme) is appreciated.
