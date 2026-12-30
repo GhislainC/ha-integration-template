@@ -1,6 +1,12 @@
 # {{ project_name }}
 
 {{ description }}
+{%- if french_docs %}
+
+<!-- ha-marketplace:exclude-start -->
+[Français](README.fr.md)
+<!-- ha-marketplace:exclude-end -->
+{%- endif %}
 
 [**Documentation**](https://{{ github_owner | lower }}.github.io/{{ repository }}/)
 
