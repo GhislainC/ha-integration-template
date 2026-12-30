@@ -29,8 +29,8 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          types='breaking-change|enhancement|bug|documentation|maintenance|dependencies|skip-changelog'
-          boxes='breaking-change|enhancement|bug|documentation|maintenance'
+          types='breaking-change|enhancement|bug|documentation|adopters|maintenance|dependencies|skip-changelog'
+          boxes='breaking-change|enhancement|bug|documentation|adopters|maintenance'
           bot='github-actions[bot]'
 
           # Read from the API: the event does not show what changed since

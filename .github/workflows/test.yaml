@@ -112,10 +112,32 @@ jobs:
             exit 1
           fi
 
+  # ADOPTERS.md: one link per entry, sorted by name
+  adopters:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          if grep '^- ' ADOPTERS.md | grep -vE '^- \[[^]]+\]\(https://[^ )]+\)$'; then
+            echo "::error file=ADOPTERS.md::Write each entry as - [Name](https://...)"
+            exit 1
+          fi
+          # -f ignores case. -u: a duplicate is an error too
+          if ! sed -nE 's/^- \[([^]]+)\].*/\1/p' ADOPTERS.md | LC_ALL=C sort -fuc; then
+            echo "::error file=ADOPTERS.md::Sort the names alphabetically, without duplicates"
+            exit 1
+          fi
+
   # The one check which the rules of main require
   checks:
     if: always()
-    needs: [sample, update]
+    needs: [sample, update, adopters]
     runs-on: ubuntu-24.04
     steps:
       - env:
