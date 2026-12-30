@@ -112,10 +112,47 @@ jobs:
             exit 1
           fi
 
+  # ADOPTERS.md: one link per entry, sorted by name
+  adopters:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - shell: python3 {0}
+        run: |
+          import re, sys, unicodedata
+
+          def error(message):
+              sys.exit(f"::error file=ADOPTERS.md::{message}")
+
+          # Accents and case do not count: "Éclair" sorts with the E
+          def key(name):
+              letters = unicodedata.normalize("NFKD", name.casefold())
+              return "".join(c for c in letters if not unicodedata.combining(c))
+
+          names = []
+          for line in open("ADOPTERS.md", encoding="utf-8"):
+              # Any list item, so that another bullet cannot skip the checks
+              if not re.match(r"\s*([-*+]|\d+[.)])\s", line):
+                  continue
+              entry = re.fullmatch(r"- \[([^]]+)\]\(https://[^ )]+\)", line.rstrip())
+              if not entry:
+                  error(f"Write each entry as - [Name](https://...): {line.strip()}")
+              names.append(entry[1])
+          for previous, name in zip(names, names[1:]):
+              if key(name) == key(previous):
+                  error(f"{name} is listed twice")
+              if key(name) < key(previous):
+                  error(f"Sort the names alphabetically: {name} goes before {previous}")
+
   # The one check which the rules of main require
   checks:
     if: always()
-    needs: [sample, update]
+    needs: [sample, update, adopters]
     runs-on: ubuntu-24.04
     steps:
       - env:

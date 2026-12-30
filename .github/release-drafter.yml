@@ -63,6 +63,10 @@ categories:
     semver-increment: patch
     when:
       label: documentation
+  - title: "🏠 New adopters"
+    semver-increment: patch
+    when:
+      label: adopters
   # Folded: of little interest when updating
   - title: "🧰 Maintenance and dependencies"
     semver-increment: patch

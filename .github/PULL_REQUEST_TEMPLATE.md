@@ -25,6 +25,7 @@ change in the release notes. Otherwise remove this section.
 - [ ] New feature (`enhancement`)
 - [ ] Breaking change: users must change something (`breaking-change`)
 - [ ] Documentation only (`documentation`)
+- [ ] New adopter: an integration added to ADOPTERS.md (`adopters`)
 - [ ] Maintenance: CI, tooling, refactoring (`maintenance`)
 
 ## Checklist
