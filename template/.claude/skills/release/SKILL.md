@@ -20,6 +20,8 @@ gh release view vX.Y.Z          # the draft: version and notes
 - The version follows the labels: a feature is a minor version, a breaking change
   a minor one before 1.0 and a major one after, the rest a patch. Fix a wrong
   label, not the notes.
+- The thanks name outside contributors only: add a maintainer or a bot to
+  `exclude-contributors` in `.github/release-drafter.yml`, not edit the draft.
 - When releasing 1.0.0, set `semver-increment: major` for breaking changes in
   `.github/release-drafter.yml`.
 - To add a note, write it under `## Release notes` in the description of the

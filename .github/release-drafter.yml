@@ -1,9 +1,24 @@
 name-template: "v$RESOLVED_VERSION"
 tag-template: "v$RESOLVED_VERSION"
-change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS$CHANGE_BODY"
+change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE)$CHANGE_BODY"
 change-title-escapes: '\<*_&'
 # No mention from a note
 change-body-escapes: '@'
+# Thanked at the bottom: everyone but the owner and the bots. Names are
+# case-sensitive. Add the other maintainers here.
+exclude-contributors:
+  - GhislainC
+  - dependabot
+  - coderabbitai
+  - claude
+  - Copilot
+  - copilot-swe-agent
+  - github-actions
+  - renovate
+# A section with this comment has nobody to name: a replacer removes it
+new-contributor-template: "- $AUTHOR_MENTION made their first contribution in $CHANGE_REFERENCE"
+no-contributors-template: "<!-- nobody -->"
+no-new-contributor-template: "<!-- nobody -->"
 # A change is followed by the "Release notes" section of its pull request, if it
 # has one, without its comments and indented under its line
 replacers:
@@ -22,6 +37,11 @@ replacers:
   - target: change-body
     search: '/^(?=  )/'
     replace: "\n\n"
+  - search: '/\n\n## [^\n]+\n\n[^\n]*<!-- nobody -->[^\n]*/g'
+    replace: ""
+  # The first release has no previous one to compare with
+  - search: '/\[All changes since \]\((\S+)\/compare\/\.\.\.[^)]*\)/'
+    replace: "[All changes]($1/commits/)"
 
 categories:
   - type: pre-exclude
@@ -43,17 +63,24 @@ categories:
     semver-increment: patch
     when:
       label: documentation
-  - title: "🧰 Maintenance"
+  # Folded: of little interest when updating
+  - title: "🧰 Maintenance and dependencies"
     semver-increment: patch
+    collapse-after: 0
     when:
-      label: maintenance
-  - title: "⬆️ Dependency updates"
-    semver-increment: patch
-    collapse-after: 3
-    when:
-      label: dependencies
+      labels: [maintenance, dependencies]
   - type: version-resolver
     semver-increment: patch
 
 template: |
   $CHANGES
+
+  ## ❤️ Contributors
+
+  Thanks to $CONTRIBUTORS for their help with this release!
+
+  ## 🎉 New contributors
+
+  $NEW_CONTRIBUTORS
+
+  [All changes since $PREVIOUS_TAG](https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_TAG)
