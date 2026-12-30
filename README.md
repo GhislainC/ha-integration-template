@@ -19,8 +19,7 @@ You get:
   screenshots and GIF recordings of it;
 - guides for people and coding agents (agent skills in `.claude/skills/`).
 
-Used by [Target Utils](https://github.com/GhislainC/ha-target-utils) and
-[Open DPE](https://github.com/GhislainC/ha-open-dpe).
+See who uses it in [ADOPTERS.md](ADOPTERS.md), and add your integration.
 
 ## Create an integration
 
