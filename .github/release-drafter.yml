@@ -89,4 +89,6 @@ template: |
 
   [All changes since $PREVIOUS_TAG](https://github.com/$OWNER/$REPOSITORY/compare/$PREVIOUS_TAG...$RESOLVED_TAG)
 
-  Happy with this template? [A line in your README](https://github.com/GhislainC/ha-integration-template#readme) is appreciated.
+  If you like this project, a [⭐ on GitHub](https://github.com/$OWNER/$REPOSITORY) helps others find it. Thank you!
+
+  [A line in your README](https://github.com/GhislainC/ha-integration-template#readme) is appreciated too.
