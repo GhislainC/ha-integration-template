@@ -15,6 +15,8 @@ You get:
   has a new release;
 - a documentation site with [Zensical](https://zensical.org), in English and
   optionally French;
+- a README in English and optionally French, which the Marketplace of Home
+  Assistant shows in the language of the user from 2027.1;
 - `scripts/demo`: a throwaway Home Assistant with a fictional house, and
   screenshots and GIF recordings of it;
 - guides for people and coding agents (agent skills in `.claude/skills/`).
@@ -40,7 +42,8 @@ uv run python -m scripts.demo start
 ```
 
 Then add the brand icons in `custom_components/<domain>/brand/`, publish the
-repository and follow [SETUP.md](SETUP.md).
+repository and follow [SETUP.md](SETUP.md). With French, translate the sample
+`README.fr.md` before publishing.
 
 ## Adopt it in an existing integration
 
@@ -53,9 +56,9 @@ git diff
 
 Copier overwrites the shared files. Put your own parts back before committing:
 updates keep them afterwards. The files which are the integration itself (code,
-tests, documentation, `pyproject.toml`, README) are only created when missing:
+tests, documentation, `pyproject.toml`, READMEs) are only created when missing:
 delete the samples which you do not want. Updates do not bring back deleted code
-and tests, but they create missing documentation pages again.
+and tests, but they create missing documentation pages and READMEs again.
 
 ## Update an integration
 

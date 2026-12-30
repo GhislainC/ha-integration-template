@@ -38,6 +38,11 @@ git grep -nE '^(<<<<<<<|>>>>>>>)'     # conflicts to resolve
 ```
 
 - Keep this repository's parts when resolving.
+- A new `README.<language>.md` is a sample. Translate `README.md` into it before
+  merging: the Marketplace shows it instead of `README.md` to users of that
+  language. Add to `README.md`, under the description, a link to it between
+  `<!-- ha-marketplace:exclude-start -->` and
+  `<!-- ha-marketplace:exclude-end -->`.
 - For a GitHub Action, keep the newer commit SHA and its version comment:
   Dependabot updates them in each repository.
 - Run the tests and `prek`, then open a pull request.

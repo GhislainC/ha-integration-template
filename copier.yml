@@ -11,6 +11,7 @@ _exclude:
 # integration itself.
 _skip_if_exists:
   - README.md
+  - README.fr.md
   - LICENSE
   - hacs.json
   - pyproject.toml
@@ -57,7 +58,7 @@ description:
     {% endif %}
 french_docs:
   type: bool
-  help: Publish the documentation in French too
+  help: Publish the documentation and the README in French too
   default: false
 min_homeassistant:
   type: str

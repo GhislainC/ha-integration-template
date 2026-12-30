@@ -93,6 +93,11 @@ The full documentation is in [docs/](docs/){% if french_docs %}, in English (`do
 <https://{{ github_owner | lower }}.github.io/{{ repository }}/> when a release is
 published, so that it describes what users can install. The README is only a
 short presentation: the main features, the installation and links.
+{%- if french_docs %}
+It is in [README.md](README.md) and [README.fr.md](README.fr.md), which change
+together: from Home Assistant 2027.1, the Marketplace shows the one in the
+language of the user.
+{%- endif %}
 
 A correction which cannot wait for a release is published by running the
 *Documentation* workflow by hand on `main`. That publishes everything on `main`,
