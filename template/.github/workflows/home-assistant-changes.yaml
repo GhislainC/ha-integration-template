@@ -236,7 +236,7 @@ jobs:
           session = (temp / "session.md").read_text(encoding="utf-8", errors="replace")
           seen = {}
           # The blocks of the successful reads: a failed one has another heading
-          for block in re.findall(r"(?ms)^### `view`$(.*?)(?=^### |\Z)", session):
+          for block in re.findall(r"(?ms)^### `view`$(.*?)(?=^---\n\n<sub>\d[^<\n]*</sub>\n\n|\Z)", session):
               opened = re.search(r"(?m)^`(.+?)(?: \(lines (\d+)-(\d+|end)\))?`$", block)
               # A file too large is refused under the same heading
               output = block[opened.end():] if opened else ""
@@ -351,8 +351,9 @@ jobs:
               if post(link) not in accounted:
                   note = ("Copilot reported this neither as a change to act on nor as one "
                           "to leave out: read it.")
-                  issues.append({"title": f"Read by hand: {post(link).rsplit('/', 1)[1]}",
-                                 "summary": note, "body": note, "kind": "feature",
+                  name = "-".join(post(link).split("/")[-4:-1]) + " " + post(link).split("/")[-1]
+                  issues.append({"title": f"Read by hand: {name}",
+                                 "summary": note, "body": note, "kind": "unread",
                                  "deadline": None, "sources": [link], "files": []})
 
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
@@ -484,7 +485,8 @@ jobs:
           def importance(change):
               version = change["deadline"]
               deadline = [int(n) for n in str(version).split(".")] if version else [9999]
-              return ("breaking", "deprecation", "feature").index(change["kind"]), deadline
+              # One which nobody sorted can be a break: before the features
+              return ("breaking", "deprecation", "unread", "feature").index(change["kind"]), deadline
 
           new.sort(key=importance)
 
