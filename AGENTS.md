@@ -2,6 +2,8 @@
 
 A Copier template for Home Assistant custom integrations: see
 [README.md](README.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) applies to you too: read it before changing
+anything.
 
 - `copier.yml`: the questions, and the files an update never touches.
 - `template/`: what an integration gets. `*.jinja` files and file names are
