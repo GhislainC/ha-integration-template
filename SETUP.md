@@ -88,6 +88,33 @@ gh api -X POST "repos/$R/rulesets" --input - <<'JSON'
 JSON
 ```
 
+## Home Assistant changes (optional)
+
+On the 8th of each month, the *Home Assistant changes* workflow has Copilot read
+the developer blog and the release notes of Home Assistant, then opens an issue
+for each change to act on: 10 at most, the last one listing all the others. It is
+off until you turn it on, and uses the AI credits of your Copilot plan:
+
+```shell
+gh variable set HOME_ASSISTANT_CHANGES -R "$R" --body true
+```
+
+Try it first without opening issues, and read the summary of the run:
+
+```shell
+gh workflow run home-assistant-changes.yaml -R "$R" -f dry_run=true
+```
+
+It needs no token: the one of GitHub Actions bills the owner of the repository.
+An organisation must allow Copilot CLI to be billed to it, in its Copilot
+policies. To bill someone else, or if that token is refused, create a
+[fine-grained token](https://github.com/settings/personal-access-tokens/new)
+with the *Copilot Requests* account permission only, and save it with
+`gh secret set COPILOT_GITHUB_TOKEN -R "$R"`.
+
+What Copilot looks at is in `.github/home-assistant-changes.md`: adjust it to
+your repository.
+
 ## Documentation site
 
 GitHub Pages from Actions, deployable from `main` and from version tags:

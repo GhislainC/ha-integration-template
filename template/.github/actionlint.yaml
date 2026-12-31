@@ -1,0 +1,5 @@
+# actionlint does not know this permission of Copilot yet
+paths:
+  .github/workflows/home-assistant-changes.yaml:
+    ignore:
+      - 'unknown permission scope "copilot-requests"'

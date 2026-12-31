@@ -13,6 +13,8 @@ You get:
   HACS), tests on each new Home Assistant, release zip for HACS, release notes,
   pull request labels, documentation on GitHub Pages, an issue when this template
   has a new release;
+- if you turn it on, a monthly check by Copilot of what changed in Home
+  Assistant, which opens issues for what to adopt or fix;
 - a documentation site with [Zensical](https://zensical.org), in English and
   optionally French;
 - a README in English and optionally French, which the Marketplace of Home

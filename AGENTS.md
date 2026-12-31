@@ -28,9 +28,10 @@ A change must update an existing integration cleanly: try `copier update` there.
 - Never commit to `main`. Commit, push, tag or open pull requests only when
   asked.
 - Keep actions pinned to commit SHAs.
-- `.coderabbit.yaml`, `.github/release-drafter.yml` and the `pr-labels` and
-  `release-drafter` workflows are copies of those in `template/`: change both.
-  Four differences. A breaking change is a major version here, past 1.0, and a
+- `.coderabbit.yaml`, `.github/release-drafter.yml` and the `pr-labels`,
+  `release-drafter` and `home-assistant-changes` workflows are copies of those in
+  `template/`: change both. The prompt `.github/home-assistant-changes.md` is
+  not a copy. Four differences. A breaking change is a major version here, past 1.0, and a
   minor one in the template, as an integration starts at 0.x. The owner, left
   out of the thanks, is named here and a variable there. Only this repository has
   the `adopters` label, its box and its release notes section. Only its release
