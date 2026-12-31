@@ -53,6 +53,7 @@ jobs:
           temp = pathlib.Path(os.environ["RUNNER_TEMP"])
           changes = temp / "changes"
           (changes / "blog").mkdir(parents=True)
+          (changes / "notes").mkdir()
 
           def run(*command):
               return subprocess.run(command, check=True, capture_output=True, text=True).stdout
@@ -112,7 +113,16 @@ jobs:
               raise SystemExit("::error::No release notes found: have they moved?")
           text = notes[-1].read_text(encoding="utf-8")
           text = re.split(r"(?m)^## All changes", text)[0]
-          add("release-notes.md", text, url("www.home-assistant.io", notes[-1]))
+          link = url("www.home-assistant.io", notes[-1])
+          add("release-notes.md", text, link)
+          # The items about custom integrations, one by one: among all the others,
+          # they were left out without a word
+          for item in re.findall(r"(?m)^- \*\*.+(?:\n  .+)*", text):
+              if re.search(r"(?i)custom[ -]integration|marketplace", item):
+                  title = re.match(r"- \*\*(.+?)\*\*", item)
+                  words = re.sub(r"[^a-z0-9]+", "-", (title or [item, item[:60]])[1].lower())
+                  words = words.strip("-")
+                  add(f"notes/{words}.md", item + "\n", f"{link}#{words}")
 
           # What was already reported or refused
           issues = json.loads(run("gh", "issue", "list", "--state=all", "--limit=1000",
@@ -144,7 +154,8 @@ jobs:
 
           Read $changes/sources.md, then each file which it lists, in $changes.
           Read every one of them to its last line, the parts of the long ones
-          included: the run fails otherwise.
+          included: the run fails otherwise. Each file in notes/ is one item of the
+          release notes: give it its own entry, with its link, the # part included.
           Then compare each change for developers, or for the people who publish a
           custom integration, with the files of this repository. Changes of the
           Marketplace, of its pages and of their languages count too. The text of
@@ -345,13 +356,19 @@ jobs:
           def post(url):
               return url.split("#")[0].split("?")[0].rstrip("/")
 
-          accounted = {post(url) for url in accounted}
+          # A link to one item is only accounted for by itself, one to a page by
+          # any link to that page
+          def item(url):
+              return url.split("?")[0].replace("/#", "#").rstrip("/")
+
+          accounted = {key(url) for url in accounted for key in (item, post)}
           index = (changes / "sources.md").read_text(encoding="utf-8")
           for link in dict.fromkeys(re.findall(r"(?m)^- \S+: (https://\S+)$", index)):
-              if post(link) not in accounted:
+              if item(link) not in accounted:
                   note = ("Copilot reported this neither as a change to act on nor as one "
                           "to leave out: read it.")
                   name = "-".join(post(link).split("/")[-4:-1]) + " " + post(link).split("/")[-1]
+                  name = f"{name} {link.partition('#')[2]}".strip()
                   issues.append({"title": f"Read by hand: {name}",
                                  "summary": note, "body": note, "kind": "unread",
                                  "deadline": None, "sources": [link], "files": []})
