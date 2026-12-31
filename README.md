@@ -77,6 +77,8 @@ in one and in two languages, and checks both.
 Updates follow the version tags. Release Drafter keeps a draft release up to
 date: publishing it creates the tag.
 
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Disclaimer
 
 This is an independent project. It is not affiliated with, endorsed by or
