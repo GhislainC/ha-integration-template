@@ -99,7 +99,9 @@ off until you turn it on, and uses the AI credits of your Copilot plan:
 gh variable set HOME_ASSISTANT_CHANGES -R "$R" --body true
 ```
 
-Try it first without opening issues, and read the summary of the run:
+Try it first without opening issues, and read the summary of the run, which also
+shows the credits used. The `session` artifact of the run shows which files
+Copilot opened:
 
 ```shell
 gh workflow run home-assistant-changes.yaml -R "$R" -f dry_run=true

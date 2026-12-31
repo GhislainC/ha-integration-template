@@ -131,6 +131,13 @@ jobs:
           $changes/existing-issues.md lists what is already reported, open or
           closed: do not report it again.
 
+          Before you report a change, search and open the files of this repository
+          which it concerns. Report it only if it applies to what you found there:
+          something which it has, or something new which it could adopt as it is
+          today. If it would apply only if the repository had a file, a platform
+          or a feature, look for it, and when it is absent, put the change in
+          skipped. Never write \"if the repository ...\" in an issue.
+
           Report one issue per subject: group the posts about the same thing, such
           as deprecated constants, and give all their links. Report every subject
           worth acting on, however many there are.
@@ -143,7 +150,9 @@ jobs:
              \"title\": \"short, says what to do\",
              \"summary\": \"one sentence\",
              \"body\": \"Markdown: what changed, from which Home Assistant version,
-                        which files of this repository are concerned, what to do\",
+                        what in this repository it concerns, what to do\",
+             \"files\": [\"the files of this repository which you opened and which
+                        would change, or the folder where a new one goes\"],
              \"kind\": \"breaking, deprecation or feature\",
              \"deadline\": \"the Home Assistant version in which the old way stops
                             working, such as 2027.8, or null\",
@@ -159,8 +168,29 @@ jobs:
           copilot --prompt "$prompt" --silent --no-ask-user --no-auto-update \
             --no-custom-instructions --disable-builtin-mcps \
             --available-tools=view,grep,glob --allow-tool=read \
-            --add-dir "$changes" --max-ai-credits 200 |
+            --add-dir "$changes" --max-ai-credits 200 \
+            --share="$RUNNER_TEMP/session.md" \
+            --usage-output-file "$RUNNER_TEMP/usage.json" |
             tee "$RUNNER_TEMP/answer.txt"
+
+      - name: Show the usage
+        if: always()
+        run: |
+          [[ -f $RUNNER_TEMP/usage.json ]] || exit 0
+          {
+            printf '## Usage\n\n```json\n'
+            cat "$RUNNER_TEMP/usage.json"
+            printf '\n```\n\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/usage.json"
+
+      # What Copilot opened and searched, to check an answer
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: session
+          path: ${{ runner.temp }}/session.md
+          if-no-files-found: ignore
 
       - name: Check the answer
         shell: python3 {0}
@@ -192,6 +222,23 @@ jobs:
               return value.strip()
 
           home_assistant = re.compile(r"https://([a-z0-9-]+\.)*home-assistant\.io/[^\s()<>\"'`]*")
+          root = pathlib.Path.cwd().resolve()
+
+          def files(item, title):
+              names = item.get("files")
+              if not isinstance(names, list) or not names:
+                  error(f"No file is named: {title}")
+              found = []
+              for name in names:
+                  if not isinstance(name, str) or re.search(r"[`\r\n]", name):
+                      error(f"Not a file name: {title}: {json.dumps(name)}")
+                  path = (root / name).resolve()
+                  if (path == root or not path.is_relative_to(root) or not path.exists()
+                          or path.relative_to(root).parts[0] == ".git"):
+                      error(f"Not a file of this repository: {title}: {name}")
+                  found.append(path.relative_to(root).as_posix())
+              return found
+
           issues, skipped = [], []
           if not isinstance(result["issues"], list) or not isinstance(result.get("skipped", []), list):
               error("'issues' and 'skipped' must be lists")
@@ -204,6 +251,7 @@ jobs:
                   "deadline": item.get("deadline") or None,
                   "sources": item.get("sources"),
               }
+              issue["files"] = files(item, issue["title"])
               if issue["kind"] not in ("breaking", "deprecation", "feature"):
                   error(f"Unknown kind '{issue['kind']}': {issue['title']}")
               if issue["deadline"] and not re.fullmatch(r"20\d\d\.\d{1,2}(\.\d+)?", str(issue["deadline"])):
@@ -221,7 +269,8 @@ jobs:
               for issue in issues:
                   deadline = f", before {issue['deadline']}" if issue["deadline"] else ""
                   summary.write(f"- **{issue['title']}** ({issue['kind']}{deadline}): "
-                                f"{issue['summary']} {' '.join(issue['sources'])}\n")
+                                f"{issue['summary']} {' '.join(issue['sources'])} "
+                                f"({', '.join(f'`{f}`' for f in issue['files'])})\n")
               summary.write(f"\n## Left out: {len(skipped)}\n\n")
               for item in skipped:
                   summary.write(f"- {item['change']}: {item['reason']}\n")
@@ -326,7 +375,8 @@ jobs:
           for change in json.loads(path.read_text(encoding="utf-8")):
               first = proposed.setdefault(same(safe(change["title"])), change)
               if first is not change:
-                  first["sources"] = list(dict.fromkeys(first["sources"] + change["sources"]))
+                  for key in ("sources", "files"):
+                      first[key] = list(dict.fromkeys(first[key] + change[key]))
                   known.append(f"- {change['title']}: proposed twice, kept once")
                   continue
           # Once repeats are merged, so that all their sources count
@@ -373,7 +423,9 @@ jobs:
           for change in alone:
               deadline = f"**Before Home Assistant {change['deadline']}.**\n\n" if change["deadline"] else ""
               sources = "\n".join(f"- <{s}>" for s in change["sources"])
-              body = f"{deadline}{safe(change['body'])}\n\nSources:\n\n{sources}"
+              files = "\n".join(f"- `{f}`" for f in change["files"])
+              body = (f"{deadline}{safe(change['body'])}\n\nFiles:\n\n{files}"
+                      f"\n\nSources:\n\n{sources}")
               opened.append(create(safe(change["title"]), body, [change]))
 
           rest = new[len(alone):]
@@ -382,8 +434,9 @@ jobs:
               for change in rest:
                   deadline = f", before {change['deadline']}" if change["deadline"] else ""
                   links = " ".join(f"<{s}>" for s in change["sources"])
+                  files = ", ".join(f"`{f}`" for f in change["files"])
                   lines.append(f"- [ ] **{safe(change['title'])}** ({change['kind']}{deadline}): "
-                               f"{safe(change['summary'])} {links}")
+                               f"{safe(change['summary'])} {links} ({files})")
               today = datetime.date.today().isoformat()
               opened.append(create(f"Home Assistant changes to review ({today})",
                                    "\n".join(lines), rest))
