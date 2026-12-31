@@ -36,8 +36,6 @@ jobs:
       contents: read
       issues: read
       copilot-requests: write
-    outputs:
-      result: ${{ steps.check.outputs.result }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -165,7 +163,6 @@ jobs:
             tee "$RUNNER_TEMP/answer.txt"
 
       - name: Check the answer
-        id: check
         shell: python3 {0}
         run: |
           import json, os, pathlib, re
@@ -229,8 +226,13 @@ jobs:
               for item in skipped:
                   summary.write(f"- {item['change']}: {item['reason']}\n")
 
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"result={json.dumps(issues)}\n")
+          path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "issues.json"
+          path.write_text(json.dumps(issues), encoding="utf-8")
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: issues
+          path: ${{ runner.temp }}/issues.json
 
   # Writes the issues, without AI
   report:
@@ -242,14 +244,18 @@ jobs:
     permissions:
       issues: write
     steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: issues
+          path: ${{ runner.temp }}
+
       - name: Open the issues
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RESULT: ${{ needs.analyse.outputs.result }}
         shell: python3 {0}
         run: |
-          import datetime, json, os, re, subprocess
+          import collections, datetime, json, os, pathlib, re, subprocess
 
           MOST = 10
           MARKER = "home-assistant-changes"
@@ -258,8 +264,9 @@ jobs:
               return subprocess.run(("gh",) + command, input=stdin, check=True,
                                     capture_output=True, text=True).stdout
 
+          # Without the invisible characters which safe() adds
           def same(title):
-              return " ".join(title.split()).casefold()
+              return " ".join(title.replace("\u200b", "").split()).casefold()
 
           def post(url):
               return url.split("#")[0].split("?")[0].rstrip("/")
@@ -267,6 +274,8 @@ jobs:
           # Mentions would notify people, and numbers or links to issues would
           # show up there. Not in code, which GitHub leaves alone.
           def quiet(text):
+              # Character references, such as &colon;, would get around the rest
+              text = re.sub(r"&(?=#[xX]?[0-9a-fA-F]+|\w+;)", "&amp;", text)
               text = re.sub(r"(?<![\w.])@(?=\w)", "@\u200b", text)
               text = re.sub(r"#(?=\d+\b)", "#\u200b", text)
               text = re.sub(r"https://github\.com/(?=[^\s)]+/(issues|pull|discussions|commit)/)",
@@ -280,7 +289,7 @@ jobs:
           def safe(markdown):
               done, fence = [], None
               for line in markdown.splitlines():
-                  opening = re.match(r" {0,3}(`{3,}|~{3,})", line)
+                  opening = re.match(r" {0,3}(`{3,}(?=[^`]*$)|~{3,})", line)
                   if fence:
                       done.append(line)
                       if opening and opening[1].startswith(fence) and line.strip() == opening[1]:
@@ -307,15 +316,23 @@ jobs:
               if issue["author"]["login"] != "app/github-actions":
                   continue
               for title in re.findall(r"(?m)^- \[[ xX]\] \*\*(.+?)\*\*", body):
-                  titles.setdefault(same(title.replace("\u200b", "")), number)
+                  titles.setdefault(same(title), number)
               for found in re.findall(rf"(?m)^<!-- {MARKER}:(.*)-->\r?$", body):
                   for url in found.split():
                       posts.setdefault(post(url), number)
 
-          new, known = [], []
-          for change in json.loads(os.environ["RESULT"]):
+          path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "issues.json"
+          new, known, proposed = [], [], {}
+          for change in json.loads(path.read_text(encoding="utf-8")):
+              first = proposed.setdefault(same(safe(change["title"])), change)
+              if first is not change:
+                  first["sources"] = list(dict.fromkeys(first["sources"] + change["sources"]))
+                  known.append(f"- {change['title']}: proposed twice, kept once")
+                  continue
+          # Once repeats are merged, so that all their sources count
+          for change in proposed.values():
               blog = [post(s) for s in change["sources"] if "//contributors." in s]
-              number = titles.get(same(change["title"]))
+              number = titles.get(same(safe(change["title"])))
               if number is None and blog and all(url in posts for url in blog):
                   number = posts[blog[0]]
               if number is None:
@@ -333,14 +350,22 @@ jobs:
           def label(changes):
               return "enhancement" if all(c["kind"] == "feature" for c in changes) else "maintenance"
 
-          def marker(changes):
-              urls = dict.fromkeys(s for c in changes for s in c["sources"])
-              return f"<!-- {MARKER}: {' '.join(urls)} -->"
+          # A blog post of several changes would hide those whose issue failed to
+          # open, so it is only marked once all the issues exist
+          cited = collections.Counter(u for c in new for u in {post(s) for s in c["sources"]})
+          unmarked = []
+
+          def marked(body, urls):
+              return f"{body}\n\n<!-- {MARKER}: {' '.join(urls)} -->\n"
 
           def create(title, body, changes):
+              urls = list(dict.fromkeys(s for c in changes for s in c["sources"]))
+              alone = [u for u in urls if cited[post(u)] < 2]
               url = gh("issue", "create", "--label", label(changes), "--title", title,
-                       "--body-file", "-", stdin=f"{body}\n\n{marker(changes)}\n").strip()
+                       "--body-file", "-", stdin=marked(body, alone)).strip()
               print(url)
+              if alone != urls:
+                  unmarked.append((url, marked(body, urls)))
               return url
 
           alone = new if len(new) <= MOST else new[:MOST - 1]
@@ -362,6 +387,9 @@ jobs:
               today = datetime.date.today().isoformat()
               opened.append(create(f"Home Assistant changes to review ({today})",
                                    "\n".join(lines), rest))
+
+          for url, body in unmarked:
+              gh("issue", "edit", url, "--body-file", "-", stdin=body)
 
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("## Issues opened\n\n" + "".join(f"- {u}\n" for u in opened))
