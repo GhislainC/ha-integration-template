@@ -233,8 +233,8 @@ jobs:
                   if not isinstance(name, str) or re.search(r"[`\r\n]", name):
                       error(f"Not a file name: {title}: {json.dumps(name)}")
                   path = (root / name).resolve()
-                  if (path == root or not path.is_relative_to(root) or not path.exists()
-                          or path.relative_to(root).parts[0] == ".git"):
+                  if (not name.strip() or not path.is_relative_to(root) or not path.exists()
+                          or path.relative_to(root).parts[:1] == (".git",)):
                       error(f"Not a file of this repository: {title}: {name}")
                   found.append(path.relative_to(root).as_posix())
               return found
