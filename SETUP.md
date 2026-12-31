@@ -141,3 +141,4 @@ Set the repository's website to the site.
 - Enable the repository in [Codecov](https://codecov.io) and
   [CodeRabbit](https://coderabbit.ai) if you use them. CodeRabbit only reviews
   pull requests with the `agentic-review` label: create it (see *Labels*).
+  Without Codecov, remove the coverage badge from the READMEs.

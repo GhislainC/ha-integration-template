@@ -1,5 +1,10 @@
 # Home Assistant integration template
 
+[![Release](https://img.shields.io/github/v/release/GhislainC/ha-integration-template)](https://github.com/GhislainC/ha-integration-template/releases/latest)
+[![Test](https://github.com/GhislainC/ha-integration-template/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/GhislainC/ha-integration-template/actions/workflows/test.yaml)
+[![Made with Copier](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/copier-org/copier/master/img/badge/badge-grayscale-inverted-border.json)](https://github.com/copier-org/copier)
+[![Licence](https://img.shields.io/github/license/GhislainC/ha-integration-template)](LICENSE)
+
 A [Copier](https://copier.readthedocs.io) template for custom integrations of
 Home Assistant: a new one starts with its checks, releases, documentation site
 and demo instance, and the existing ones stay in step.
@@ -29,6 +34,12 @@ Happy with it? A line in your README is appreciated:
 
 ```markdown
 Made with [ha-integration-template](https://github.com/GhislainC/ha-integration-template).
+```
+
+Or as a badge:
+
+```markdown
+[![Made with ha-integration-template](https://img.shields.io/badge/made%20with-ha--integration--template-41BDF5)](https://github.com/GhislainC/ha-integration-template)
 ```
 
 ## Create an integration

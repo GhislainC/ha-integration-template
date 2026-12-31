@@ -1,5 +1,11 @@
 # {{ project_name }}
 
+[![Version](https://img.shields.io/github/v/release/{{ github_owner }}/{{ repository }})](https://github.com/{{ github_owner }}/{{ repository }}/releases/latest)
+[![HACS](https://img.shields.io/badge/HACS-custom-41BDF5)](https://hacs.xyz/)
+[![Validation](https://github.com/{{ github_owner }}/{{ repository }}/actions/workflows/validate.yaml/badge.svg?branch=main)](https://github.com/{{ github_owner }}/{{ repository }}/actions/workflows/validate.yaml)
+[![Couverture](https://codecov.io/gh/{{ github_owner }}/{{ repository }}/graph/badge.svg)](https://codecov.io/gh/{{ github_owner }}/{{ repository }})
+[![Licence](https://img.shields.io/github/license/{{ github_owner }}/{{ repository }})](LICENSE)
+
 {{ description }}
 
 <!-- ha-marketplace:exclude-start -->
@@ -13,6 +19,8 @@
 ## Installation
 
 Nécessite Home Assistant {{ min_homeassistant }} ou plus récent.
+
+[![Ouvrir ce dépôt dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner={{ github_owner }}&repository={{ repository }}&category=integration)
 
 1. Ajoutez ce dépôt à [HACS](https://hacs.xyz/) comme dépôt personnalisé, et
    téléchargez **{{ project_name }}**.
