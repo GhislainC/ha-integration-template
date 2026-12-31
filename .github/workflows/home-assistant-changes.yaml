@@ -232,6 +232,8 @@ jobs:
               for name in names:
                   if not isinstance(name, str) or re.search(r"[`\r\n]", name):
                       error(f"Not a file name: {title}: {json.dumps(name)}")
+                  # Copilot tends to drop the end of this Jinja tag in a file name
+                  name = name.replace("{% endif}", "{% endif %}")
                   path = (root / name).resolve()
                   if (not name.strip() or not path.is_relative_to(root) or not path.exists()
                           or path.relative_to(root).parts[:1] == (".git",)):
