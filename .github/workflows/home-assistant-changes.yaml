@@ -231,13 +231,14 @@ jobs:
           seen = {}
           # The blocks of the successful reads: a failed one has another heading
           for block in re.findall(r"(?ms)^### `view`$(.*?)(?=^### |\Z)", session):
-              opened = re.search(r"(?m)^`(.+?)(?: \(lines (\d+)-(\d+)\))?`$", block)
+              opened = re.search(r"(?m)^`(.+?)(?: \(lines (\d+)-(\d+|end)\))?`$", block)
               if opened:
                   path = (root / opened[1]).resolve()
                   if path.is_file():
                       lines = seen.setdefault(path, set())
-                      first, last = (int(opened[2]), int(opened[3])) if opened[2] else (1, 10**6)
-                      lines.update(range(first, min(last, 10**4) + 1))
+                      # "(lines 1-220)", "(lines 100-end)", or the whole file
+                      first, last = int(opened[2] or 1), opened[3] or "end"
+                      lines.update(range(first, 10**4 if last == "end" else int(last) + 1))
           if not any(path.is_relative_to(root) for path in seen):
               error("Copilot read no file of this repository: see the session artifact")
           changes = (temp / "changes").resolve()
