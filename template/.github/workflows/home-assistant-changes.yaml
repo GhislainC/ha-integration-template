@@ -116,12 +116,14 @@ jobs:
           link = url("www.home-assistant.io", notes[-1])
           add("release-notes.md", text, link)
           # The items about custom integrations, one by one: among all the others,
-          # they were left out without a word
-          for item in re.findall(r"(?m)^- \*\*.+(?:\n  .+)*", text):
-              if re.search(r"(?i)custom[ -]integration|marketplace", item):
-                  title = re.match(r"- \*\*(.+?)\*\*", item)
-                  words = re.sub(r"[^a-z0-9]+", "-", (title or [item, item[:60]])[1].lower())
-                  words = words.strip("-")
+          # they were left out without a word. The bullets, and the folded blocks
+          # of the breaking changes.
+          bullets = re.findall(r"(?m)^(- (?:\*\*(.+?)\*\*)?.+(?:\n  .+)*)", text)
+          blocks = re.findall(r'(?ms)^(\{% details "([^"]+)" %\}.*?^\{% enddetails %\})', text)
+          for item, title in bullets + blocks:
+              marked = item.startswith(("- **", "{%"))
+              if marked and re.search(r"(?i)custom[ -]integration|marketplace", item):
+                  words = re.sub(r"[^a-z0-9]+", "-", (title or item[:60]).lower()).strip("-")
                   add(f"notes/{words}.md", item + "\n", f"{link}#{words}")
 
           # What was already reported or refused
@@ -361,9 +363,12 @@ jobs:
           def item(url):
               return url.split("?")[0].replace("/#", "#").rstrip("/")
 
-          accounted = {key(url) for url in accounted for key in (item, post)}
           index = (changes / "sources.md").read_text(encoding="utf-8")
-          for link in dict.fromkeys(re.findall(r"(?m)^- \S+: (https://\S+)$", index)):
+          links = dict.fromkeys(re.findall(r"(?m)^- \S+: (https://\S+)$", index))
+          items = {item(link) for link in links if "#" in link}
+          accounted = ({item(url) for url in accounted}
+                       | {post(url) for url in accounted if item(url) not in items})
+          for link in links:
               if item(link) not in accounted:
                   note = ("Copilot reported this neither as a change to act on nor as one "
                           "to leave out: read it.")
