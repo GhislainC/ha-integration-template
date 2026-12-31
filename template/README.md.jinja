@@ -1,5 +1,11 @@
 # {{ project_name }}
 
+[![Release](https://img.shields.io/github/v/release/{{ github_owner }}/{{ repository }})](https://github.com/{{ github_owner }}/{{ repository }}/releases/latest)
+[![HACS](https://img.shields.io/badge/HACS-custom-41BDF5)](https://hacs.xyz/)
+[![Validate](https://github.com/{{ github_owner }}/{{ repository }}/actions/workflows/validate.yaml/badge.svg?branch=main)](https://github.com/{{ github_owner }}/{{ repository }}/actions/workflows/validate.yaml)
+[![Coverage](https://codecov.io/gh/{{ github_owner }}/{{ repository }}/graph/badge.svg)](https://codecov.io/gh/{{ github_owner }}/{{ repository }})
+[![Licence](https://img.shields.io/github/license/{{ github_owner }}/{{ repository }})](LICENSE)
+
 {{ description }}
 {%- if french_docs %}
 
@@ -15,6 +21,8 @@
 ## Installation
 
 Requires Home Assistant {{ min_homeassistant }} or later.
+
+[![Open this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner={{ github_owner }}&repository={{ repository }}&category=integration)
 
 1. Add this repository to [HACS](https://hacs.xyz/) as a custom repository, and
    download **{{ project_name }}**.
