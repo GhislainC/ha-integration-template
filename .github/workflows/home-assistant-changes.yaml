@@ -71,6 +71,24 @@ jobs:
 
           index = ["# Sources", ""]
 
+          # Copilot only reads the start and the end of a long file: cut it in
+          # parts which it reads whole, before a heading where there is one
+          def add(name, text, link):
+              parts, part, size = [], [], 0
+              for line in text.splitlines(keepends=True):
+                  heading = line.startswith("#") and size > 8000
+                  if part and (heading or size + len(line) > 15000 or len(part) >= 200):
+                      parts.append(part)
+                      part, size = [], 0
+                  part.append(line)
+                  size += len(line)
+              parts.append(part)
+              stem = name.rsplit(".", 1)[0]
+              for number, part in enumerate(parts, 1):
+                  file = f"{stem}.part{number}.md" if len(parts) > 1 else f"{stem}.md"
+                  (changes / file).write_text("".join(part), encoding="utf-8")
+                  index.append(f"- {file}: {link}")
+
           # The developer blog
           folder = clone("contributors.home-assistant.io", "/src/content/blog/*.md*")
           posts = sorted(p for p in folder.glob("src/content/blog/*.md*")
@@ -81,8 +99,8 @@ jobs:
           since = (datetime.date.today() - datetime.timedelta(days=days)).isoformat()
           recent = [p for p in posts if p.name[:10] >= since]
           for post in recent:
-              (changes / "blog" / post.name).write_bytes(post.read_bytes())
-              index.append(f"- blog/{post.name}: {url('contributors.home-assistant.io', post)}")
+              add(f"blog/{post.name}", post.read_text(encoding="utf-8"),
+                  url("contributors.home-assistant.io", post))
 
           # The release notes, without the list of all changes
           folder = clone("home-assistant.io", "/source/_posts/*-release-*")
@@ -91,8 +109,7 @@ jobs:
               raise SystemExit("::error::No release notes found: have they moved?")
           text = notes[-1].read_text(encoding="utf-8")
           text = re.split(r"(?m)^## All changes", text)[0]
-          (changes / "release-notes.md").write_text(text, encoding="utf-8")
-          index.append(f"- release-notes.md: {url('www.home-assistant.io', notes[-1])}")
+          add("release-notes.md", text, url("www.home-assistant.io", notes[-1]))
           (changes / "sources.md").write_text("\n".join(index) + "\n", encoding="utf-8")
 
           # What was already reported or refused
@@ -123,6 +140,8 @@ jobs:
           prompt="Find the changes of Home Assistant which this repository should act on.
 
           Read $changes/sources.md, then each file which it lists, in $changes.
+          Read every one of them to its last line, the parts of the long ones
+          included: the run fails otherwise.
           Then compare each change for developers, or for the people who publish a
           custom integration, with the files of this repository. Changes of the
           Marketplace, of its pages and of their languages count too. The text of
@@ -205,18 +224,34 @@ jobs:
 
           temp = pathlib.Path(os.environ["RUNNER_TEMP"])
 
-          # An answer given without reading the repository is a guess
+          # An answer given without reading the changes and the repository is a
+          # guess: see which lines Copilot read, from the transcript
           root = pathlib.Path.cwd().resolve()
           session = (temp / "session.md").read_text(encoding="utf-8", errors="replace")
-          read = False
+          seen = {}
           # The blocks of the successful reads: a failed one has another heading
           for block in re.findall(r"(?ms)^### `view`$(.*?)(?=^### |\Z)", session):
-              opened = re.search(r"(?m)^`(.+)`$", block)
+              opened = re.search(r"(?m)^`(.+?)(?: \(lines (\d+)-(\d+)\))?`$", block)
               if opened:
                   path = (root / opened[1]).resolve()
-                  read = read or (path.is_relative_to(root) and path.is_file())
-          if not read:
+                  if path.is_file():
+                      lines = seen.setdefault(path, set())
+                      first, last = (int(opened[2]), int(opened[3])) if opened[2] else (1, 10**6)
+                      lines.update(range(first, min(last, 10**4) + 1))
+          if not any(path.is_relative_to(root) for path in seen):
               error("Copilot read no file of this repository: see the session artifact")
+          changes = (temp / "changes").resolve()
+          unread = []
+          for path in sorted(changes.rglob("*.md")):
+              if path.name in ("sources.md", "existing-issues.md"):
+                  continue
+              text = path.read_text(encoding="utf-8").splitlines()
+              missed = [n for n, line in enumerate(text, 1)
+                        if line.strip() and n not in seen.get(path, ())]
+              if missed:
+                  unread.append(f"{path.relative_to(changes)} from line {missed[0]}")
+          if unread:
+              error(f"Copilot did not read all the changes: {', '.join(unread)}")
 
           answer = (temp / "answer.txt").read_text(encoding="utf-8")
           # The last object of the answer, whatever surrounds it
@@ -240,6 +275,7 @@ jobs:
               return value.strip()
 
           home_assistant = re.compile(r"https://([a-z0-9-]+\.)*home-assistant\.io/[^\s()<>\"'`]*")
+
           def files(item, title):
               names = item.get("files")
               if not isinstance(names, list) or not names:
