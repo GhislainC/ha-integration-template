@@ -86,7 +86,7 @@ async def toggle(demo: Demo) -> None:
   alternative text is too short for them.
 - Build the documentation in strict mode: it fails on a missing image.
 - An image of the README needs a full `https://raw.githubusercontent.com/…` URL,
-  which HACS can display.
+  which the Marketplace can display.
 
 ## In a pull request
 

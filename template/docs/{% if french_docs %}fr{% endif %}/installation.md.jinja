@@ -1,9 +1,39 @@
+{% set before_marketplace = min_homeassistant.split('.')[:2] | map('int') | list < [2026, 11] -%}
 # Installation
 
 Nécessite Home Assistant {{ min_homeassistant }} ou plus récent.
+
+{% if before_marketplace -%}
+[![Ouvrir ce dépôt dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner={{ github_owner }}&repository={{ repository }}&category=integration)
+{%- else -%}
+[![Ouvrir ce dépôt dans le Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner={{ github_owner }}&repository={{ repository }}&category=integration)
+{%- endif %}
+{%- if before_marketplace %}
+
+Le bouton fonctionne avec HACS comme avec le Marketplace.
+
+## À partir de Home Assistant 2026.11
+{%- endif %}
+
+1. Ouvrez le dépôt avec le bouton ci-dessus. Ou bien, dans
+   *Paramètres > Marketplace*, choisissez *Ajouter grâce à un lien*, saisissez
+   `https://github.com/{{ github_owner }}/{{ repository }}` et choisissez
+   *Ajouter*. Ouvrez ensuite le dépôt dans la liste.
+   Pour un dépôt qui n'est pas encore dans son catalogue, le Marketplace demande
+   de connecter un compte GitHub.
+2. Choisissez *Installer*.
+3. Configurez **{{ project_name }}** sur la page qui s'ouvre. Ou plus tard,
+   dans *Paramètres > Appareils et services > Ajouter une intégration*,
+   choisissez **{{ project_name }}**.
+
+Seul un administrateur peut utiliser le Marketplace.
+{%- if before_marketplace %}
+
+## Avant Home Assistant 2026.11
 
 1. Ajoutez ce dépôt à [HACS](https://hacs.xyz/) comme dépôt personnalisé, et
    téléchargez **{{ project_name }}**.
 2. Redémarrez Home Assistant.
 3. Dans *Paramètres > Appareils et services > Ajouter une intégration*,
    choisissez **{{ project_name }}**.
+{%- endif %}

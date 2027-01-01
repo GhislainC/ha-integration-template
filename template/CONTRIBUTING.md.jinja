@@ -91,6 +91,8 @@ Step by step, for people and for coding agents:
 
 ## Marketplace
 
+### Categories and connectivity
+
 The Marketplace of Home Assistant filters integrations with two optional keys of
 `custom_components/{{ domain }}/manifest.json`. For example:
 
@@ -112,6 +114,40 @@ The Marketplace of Home Assistant filters integrations with two optional keys of
 Leave a key out rather than empty, and `connectivity` out for an integration
 which only calculates. Keys after `domain` and `name` are in alphabetical order.
 Change them in `manifest.json`: updates from the template never do.
+
+### Publish in the Marketplace
+
+For the maintainer. Home Assistant Core takes no new integrations: they go to
+the Marketplace. Any administrator with a GitHub connection can already add this
+one from the link to its repository. Being in the catalog lets everyone find it.
+The
+[catalog guide](https://contributors.home-assistant.io/marketplace/guides/catalog/)
+is the reference, as its rules can change.
+
+Before submitting, check that:
+
+- the repository has a description, topics, issues turned on and a README;
+- there is an icon in `custom_components/{{ domain }}/brand/icon.png`, without
+  Home Assistant branding;
+- the licence is approved by the Open Source Initiative;
+- no integration of Home Assistant Core uses the domain `{{ domain }}`;
+- the `hassfest` and `hacs` jobs of the *Validate* workflow pass, with no check
+  ignored;
+- after that, a GitHub release is published: a tag alone is not enough.
+
+Then submit it:
+
+1. Fork [hacs/default](https://github.com/hacs/default), the catalog of the
+   Marketplace, and create a branch from `master`.
+2. Add `{{ github_owner }}/{{ repository }}` to the `integration` file, in
+   alphabetical order.
+3. Open a pull request from a personal account, that of the owner or of a major
+   contributor. Fill in its whole template, with links to the latest release and
+   to the passing runs.
+
+The review takes months: do not request reviewers. Once the repository is listed,
+those who added it from the link have nothing to do. A new release can take
+several hours to appear in the Marketplace.
 
 ## Documentation
 
@@ -201,7 +237,7 @@ The instructions for coding agents are in [AGENTS.md](AGENTS.md).
 
 For the maintainer. Release Drafter keeps a draft release up to date. Publishing
 it is the release: a workflow writes the version of the tag in `manifest.json`
-and attaches the zip which HACS installs, and another publishes the
+and attaches the zip which the Marketplace installs, and another publishes the
 documentation.
 
 ## Licence

@@ -1,7 +1,11 @@
+{% set before_marketplace = min_homeassistant.split('.')[:2] | map('int') | list < [2026, 11] -%}
 # {{ project_name }}
 
 [![Version](https://img.shields.io/github/v/release/{{ github_owner }}/{{ repository }})](https://github.com/{{ github_owner }}/{{ repository }}/releases/latest)
+{% if before_marketplace -%}
 [![HACS](https://img.shields.io/badge/HACS-custom-41BDF5)](https://hacs.xyz/)
+{% endif -%}
+[![Marketplace](https://img.shields.io/badge/Marketplace-custom-41BDF5)](https://www.home-assistant.io/integrations/marketplace/)
 [![Validation](https://github.com/{{ github_owner }}/{{ repository }}/actions/workflows/validate.yaml/badge.svg?branch=main)](https://github.com/{{ github_owner }}/{{ repository }}/actions/workflows/validate.yaml)
 [![Couverture](https://codecov.io/gh/{{ github_owner }}/{{ repository }}/graph/badge.svg)](https://codecov.io/gh/{{ github_owner }}/{{ repository }})
 [![Licence](https://img.shields.io/github/license/{{ github_owner }}/{{ repository }})](LICENSE)
@@ -20,12 +24,24 @@
 
 Nécessite Home Assistant {{ min_homeassistant }} ou plus récent.
 
+{% if before_marketplace -%}
 [![Ouvrir ce dépôt dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner={{ github_owner }}&repository={{ repository }}&category=integration)
+{%- else -%}
+[![Ouvrir ce dépôt dans le Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner={{ github_owner }}&repository={{ repository }}&category=integration)
+{%- endif %}
 
-1. Ajoutez ce dépôt à [HACS](https://hacs.xyz/) comme dépôt personnalisé, et
-   téléchargez **{{ project_name }}**.
-2. Redémarrez Home Assistant, puis ajoutez **{{ project_name }}** dans
-   *Paramètres > Appareils et services*.
+1. Ouvrez le dépôt avec le bouton ci-dessus, ou avec
+   *Ajouter grâce à un lien* dans *Paramètres > Marketplace*, et choisissez
+   *Installer*.
+2. Configurez **{{ project_name }}** sur la page qui s'ouvre, ou plus tard
+   dans *Paramètres > Appareils et services*.
+{%- if before_marketplace %}
+
+Avant Home Assistant 2026.11, ajoutez ce dépôt à
+[HACS](https://hacs.xyz/) comme dépôt personnalisé, téléchargez
+**{{ project_name }}**, redémarrez, puis ajoutez-le dans
+*Paramètres > Appareils et services*.
+{%- endif %}
 
 <!-- ha-marketplace:exclude-end -->
 
