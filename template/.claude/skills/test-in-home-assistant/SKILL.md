@@ -97,7 +97,8 @@ The Home Assistant which runs someone's home. Rules for an agent:
 
 To install an unreleased version, copy `custom_components/DOMAIN` into
 `/config/custom_components/DOMAIN` (keep the old folder elsewhere), then restart.
-The Marketplace overwrites it at the next update.
+The Marketplace, or HACS before Home Assistant 2026.11, overwrites it at the
+next update.
 
 ## Report
 
