@@ -73,6 +73,10 @@ tests, documentation, `pyproject.toml`, READMEs) are only created when missing:
 delete the samples which you do not want. Updates do not bring back deleted code
 and tests, but they create missing documentation pages and READMEs again.
 
+Your `manifest.json` is not changed either, whatever you answer to the
+Marketplace questions: add `categories` and `connectivity` by hand, as
+*Marketplace* in `CONTRIBUTING.md` explains.
+
 ## Update an integration
 
 ```shell

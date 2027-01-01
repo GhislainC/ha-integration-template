@@ -33,10 +33,15 @@ jobs:
           FRENCH: ${{ matrix.french_docs }}
         run: |
           set -euo pipefail
+          # hassfest checks a manifest with the Marketplace keys, and one without
+          marketplace=()
+          if [[ $FRENCH == true ]]; then
+            marketplace=(-d category=energy -d 'connectivity=[cloud, network]')
+          fi
           uvx copier copy --defaults --vcs-ref HEAD \
             -d project_name="Sample thing" -d github_owner=example \
             -d author=Example -d description="A sample integration." \
-            -d french_docs="$FRENCH" . sample
+            -d french_docs="$FRENCH" "${marketplace[@]}" . sample
           git -C sample init -q
           git -C sample add -A
       - name: Test
@@ -149,10 +154,65 @@ jobs:
               if key(name) < key(previous):
                   error(f"Sort the names alphabetically: {name} goes before {previous}")
 
+  # The choices of copier.yml are the ones of the latest Home Assistant
+  marketplace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - shell: uv run --no-project --with pyyaml==6.0.3 python {0}
+        run: |
+          import json, sys, time, urllib.request
+
+          import yaml
+
+          # master is the latest release
+          url = (
+              "https://raw.githubusercontent.com/home-assistant/core/master/"
+              "homeassistant/components/homeassistant/strings.json"
+          )
+          # A failed download must not block a pull request on its own
+          for attempt in range(1, 4):
+              try:
+                  with urllib.request.urlopen(url, timeout=30) as response:
+                      strings = json.load(response)
+                  break
+              except OSError:
+                  if attempt == 3:
+                      raise
+                  time.sleep(10 * attempt)
+          with open("copier.yml", encoding="utf-8") as file:
+              questions = yaml.safe_load(file)
+
+          failed = False
+          for question, key in (
+              ("category", "integration_category"),
+              ("connectivity", "integration_connectivity"),
+          ):
+              expected = set(strings[key])
+              # The empty choice is "none"
+              offered = set(questions[question]["choices"].values()) - {""}
+              for message, values in (
+                  ("Add", expected - offered),
+                  ("Remove or rename", offered - expected),
+              ):
+                  if values:
+                      failed = True
+                      print(
+                          f"::error file=copier.yml::{message} in {question}: "
+                          f"{', '.join(sorted(values))}"
+                      )
+          sys.exit(failed)
+
   # The one check which the rules of main require
   checks:
     if: always()
-    needs: [sample, update, adopters]
+    needs: [sample, update, adopters, marketplace]
     runs-on: ubuntu-24.04
     steps:
       - env:

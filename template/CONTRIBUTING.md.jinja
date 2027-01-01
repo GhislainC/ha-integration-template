@@ -89,6 +89,30 @@ Step by step, for people and for coding agents:
   `custom_components/{{ domain }}/`.
 - The `version` of `manifest.json` left at `0.0.0`: releasing sets it.
 
+## Marketplace
+
+The Marketplace of Home Assistant filters integrations with two optional keys of
+`custom_components/{{ domain }}/manifest.json`. For example:
+
+```json
+"categories": ["energy.ev_charging"],
+"connectivity": ["bluetooth", "cloud"],
+```
+
+- `categories`: where someone would look for the integration. The first one is
+  the main one, and most integrations need only it. Three at most. A subcategory
+  such as `energy.ev_charging` replaces `energy`: do not list both. See the
+  [list of categories](https://contributors.home-assistant.io/core/integrations/categories/).
+- `connectivity`: every way the integration reaches its devices or service. Name
+  the protocol, not the radio or network under it: a Matter device on Thread is
+  `matter`. For a bridge, name the protocol of the devices behind it: Philips
+  Hue is `zigbee`. See the
+  [list of values](https://contributors.home-assistant.io/core/integrations/connectivity/).
+
+Leave a key out rather than empty, and `connectivity` out for an integration
+which only calculates. Keys after `domain` and `name` are in alphabetical order.
+Change them in `manifest.json`: updates from the template never do.
+
 ## Documentation
 
 The full documentation is in [docs/](docs/){% if french_docs %}, in English (`docs/en/`) and French
