@@ -1,9 +1,39 @@
+{% set before_marketplace = min_homeassistant.split('.')[:2] | map('int') | list < [2026, 11] -%}
 # Installation
 
 Requires Home Assistant {{ min_homeassistant }} or later.
+
+{% if before_marketplace -%}
+[![Open this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner={{ github_owner }}&repository={{ repository }}&category=integration)
+{%- else -%}
+[![Open this repository in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner={{ github_owner }}&repository={{ repository }}&category=integration)
+{%- endif %}
+{%- if before_marketplace %}
+
+The button works with both HACS and the Marketplace.
+
+## From Home Assistant 2026.11
+{%- endif %}
+
+1. Open the repository with the button above. Or go to *Settings > Marketplace*,
+   select *Add from link*, enter
+   `https://github.com/{{ github_owner }}/{{ repository }}` and select *Add*.
+   Then open the repository from the list.
+   For a repository which is not in its catalog yet, the Marketplace asks you to
+   connect a GitHub account.
+2. Select *Install*.
+3. Set up **{{ project_name }}** on the page which opens. Or later, go to
+   *Settings > Devices & services > Add integration* and pick
+   **{{ project_name }}**.
+
+Only an administrator can use the Marketplace.
+{%- if before_marketplace %}
+
+## Before Home Assistant 2026.11
 
 1. Add this repository to [HACS](https://hacs.xyz/) as a custom repository, and
    download **{{ project_name }}**.
 2. Restart Home Assistant.
 3. Go to *Settings > Devices & services > Add integration* and pick
    **{{ project_name }}**.
+{%- endif %}

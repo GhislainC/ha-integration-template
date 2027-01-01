@@ -15,7 +15,8 @@ You get:
 - `uv`, `ruff`, `ty` and `prek`;
 - VS Code settings, tasks, recommended extensions and debugging;
 - GitHub workflows: checks (tests on the oldest supported Home Assistant, hassfest,
-  HACS), tests on each new Home Assistant, release zip for HACS, release notes,
+  HACS), tests on each new Home Assistant, release zip for the Marketplace,
+  release notes,
   pull request labels, documentation on GitHub Pages, an issue when this template
   has a new release;
 - if you turn it on, a monthly check by Copilot of what changed in Home
@@ -76,6 +77,9 @@ and tests, but they create missing documentation pages and READMEs again.
 Your `manifest.json` is not changed either, whatever you answer to the
 Marketplace questions: add `categories` and `connectivity` by hand, as
 *Marketplace* in `CONTRIBUTING.md` explains.
+
+An update does not change your READMEs and installation pages either: describe
+the installation from the Marketplace there by hand.
 
 ## Update an integration
 

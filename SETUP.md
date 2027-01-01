@@ -137,7 +137,8 @@ Set the repository's website to the site.
 ## Elsewhere
 
 - Add a description and topics (`home-assistant`, `hacs`, `custom-component`):
-  HACS checks them.
+  the Marketplace checks them. To list the integration in its catalog, see
+  *Publish in the Marketplace* in its `CONTRIBUTING.md`.
 - Enable the repository in [Codecov](https://codecov.io) and
   [CodeRabbit](https://coderabbit.ai) if you use them. CodeRabbit only reviews
   pull requests with the `agentic-review` label: create it (see *Labels*).

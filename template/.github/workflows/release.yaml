@@ -16,8 +16,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # HACS installs this zip: the integration's files at its root, with the
-      # version of the tag in manifest.json.
+      # The Marketplace installs this zip, as HACS did: the integration's files
+      # at its root, with the version of the tag in manifest.json.
       - name: Build the zip
         env:
           TAG: ${{ github.event.release.tag_name }}
