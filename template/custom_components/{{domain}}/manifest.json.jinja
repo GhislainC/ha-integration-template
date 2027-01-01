@@ -1,8 +1,14 @@
 {
   "domain": "{{ domain }}",
   "name": "{{ project_name }}",
+{%- if category %}
+  "categories": ["{{ category }}"],
+{%- endif %}
   "codeowners": ["@{{ github_owner }}"],
   "config_flow": true,
+{%- if connectivity %}
+  "connectivity": {{ connectivity | tojson }},
+{%- endif %}
   "documentation": "https://{{ github_owner | lower }}.github.io/{{ repository }}/",
   "integration_type": "service",
   "iot_class": "calculated",

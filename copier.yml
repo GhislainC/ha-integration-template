@@ -56,6 +56,71 @@ description:
     {% if '"' in description or '\\' in description %}
     Do not use double quotes or backslashes.
     {% endif %}
+# The Marketplace lists of Home Assistant: the integration_category and
+# integration_connectivity keys of homeassistant/components/homeassistant/strings.json.
+# The tests compare them.
+category:
+  type: str
+  help: Marketplace category, where users would look for the integration
+  default: ""
+  choices:
+    "None, or choose later": ""
+    "AI & voice": ai_voice
+    "Appliances & cleaning": appliances_cleaning
+    "Blinds & curtains": blinds_curtains
+    "Buttons & remotes": buttons_remotes
+    "Climate": climate
+    "Computers & network": computers_network
+    "DIY & makers": diy_makers
+    "Energy": energy
+    "Finance": finance
+    "Garden & plants": garden_plants
+    "Health & wellbeing": health_wellbeing
+    "Helpers": helpers
+    "Hubs & protocols": hubs_protocols
+    "Lighting": lighting
+    "Local services": local_services
+    "Media & entertainment": media_entertainment
+    "Messaging & notifications": messaging_notifications
+    "News & social media": news_social_media
+    "Other ecosystems": other_ecosystems
+    "Pets": pets
+    "Plugs & switches": plugs_switches
+    "Presence & location": presence_location
+    "Productivity & information": productivity_information
+    "Security & safety": security_safety
+    "Sensors": sensors
+    "Vehicles & transport": vehicles_transport
+    "Water": water
+    "Weather & alerts": weather_alerts
+connectivity:
+  type: str
+  help: 'Marketplace connectivity: protocols used, none if it only calculates'
+  multiselect: true
+  default: []
+  choices:
+    "Bluetooth": bluetooth
+    "Cloud": cloud
+    "DALI": dali
+    "DECT": dect
+    "EnOcean": enocean
+    "ESPHome": esphome
+    "HomeKit": homekit
+    "This machine": host
+    "Infrared": infrared
+    "Insteon": insteon
+    "KNX": knx
+    "LoRaWAN": lorawan
+    "Matter": matter
+    "Modbus": modbus
+    "MQTT": mqtt
+    "Local network": network
+    "1-Wire": onewire
+    "Radio frequency": rf
+    "Serial": serial
+    "X10": x10
+    "Zigbee": zigbee
+    "Z-Wave": zwave
 french_docs:
   type: bool
   help: Publish the documentation and the README in French too
