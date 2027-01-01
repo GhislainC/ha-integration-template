@@ -114,6 +114,9 @@ or `dependencies` (patch version), or `skip-changelog`. The box ticked under
 *Type of change* sets it. Only maintainers can edit labels, and a label which
 they set wins over the box.
 
+Dependabot cannot follow the template: its pull requests keep their own
+description, and `.github/dependabot.yml` sets their label.
+
 The `checks` and `labels` checks must pass before merging.
 
 CodeRabbit reviews the pull requests which change more than Markdown and images,
